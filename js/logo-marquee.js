@@ -28,10 +28,8 @@
   const LOGOS = [
     { name: '4M Dental Implant Center', src: 'img/logos/4m-dental-implant-center.webp?v=1' },
     { name: 'Black Health Connect', src: 'img/logos/black-health-connect.webp?v=1' },
-    { name: 'California Dental Group of North Anaheim', src: 'img/logos/california-dental-group.webp?v=1' },
     { name: 'Dent All by Dr. Z', src: 'img/logos/dent-all.webp?v=1' },
     { name: 'Dental Scanning Solutions', src: 'img/logos/dental-scanning-solutions.webp?v=1' },
-    { name: 'Figueroa Furniture', src: 'img/logos/figueroa-furniture.webp?v=1' },
   ];
 
   const section = document.getElementById('logoMarqueeSection');
@@ -57,8 +55,23 @@
   // built twice (not once + a CSS-duplicated ::after, since that can't
   // hold <img> elements) so a -50% translateX loop always lands on an
   // identical second copy, reading as endless rather than resetting
-  track.appendChild(buildRow());
-  track.appendChild(buildRow());
+  //
+  // With only a handful of logos one copy can be narrower than a wide
+  // screen, which would leave an empty gap at the right edge part-way
+  // through each loop. So each "half" repeats the set enough times to be
+  // at least 2600px wide (wider than any normal screen), and the scroll
+  // duration scales with that width so the speed stays the same as before
+  // (about 58px per second).
+  function fill(copies){
+    track.textContent = '';
+    for(let c = 0; c < copies * 2; c++) track.appendChild(buildRow());
+  }
+  fill(1);
+  const setW = track.scrollWidth / 2;            // one copy of the set
+  const copies = setW > 0 ? Math.max(1, Math.ceil(2600 / setW)) : 1;
+  if(copies > 1) fill(copies);
+  const halfW = setW * copies;
+  if(halfW > 0) track.style.animationDuration = (halfW / 58).toFixed(1) + 's';
 
   // same off-screen-pause convention as the rest of the site's
   // continuous CSS animations (see js/anim-idle.js) — this section
