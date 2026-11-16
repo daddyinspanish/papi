@@ -57,22 +57,10 @@
   // preview, hover-load, swipe) is built from this array
   const DEMOS = [
     {
-      name: 'California Dental Group of North Anaheim',
-      industry: 'Dentists',
-      url: 'https://cdgnorth.com',
-      preview: { desktop: 'img/demos/cdg-desktop.webp?v=2', mobile: 'img/demos/cdg-mobile.webp?v=2' },
-    },
-    {
       name: 'Dental Scanning Solutions',
       industry: 'Dental Technology',
       url: 'https://dscanningsolutions.com',
       preview: { desktop: 'img/demos/dss-desktop.webp?v=1', mobile: 'img/demos/dss-mobile.webp?v=1' },
-    },
-    {
-      name: 'Figueroa Furniture',
-      industry: 'Furniture & Home',
-      url: 'https://figueroa-furniture.com',
-      preview: { desktop: 'img/demos/fig-desktop.webp?v=1', mobile: 'img/demos/fig-mobile.webp?v=1' },
     },
   ];
 
