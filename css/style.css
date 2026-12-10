@@ -23,8 +23,8 @@
   --paper-soft: #ffffff;
   --card: #ffffff;              /* raised surfaces: cards, forms, panels */
   --card-2: #f3f1ec;            /* the soft end of card gradients */
-  --brand-rgb: 4, 120, 87;      /* deep-brand hairlines/glows as r,g,b */
-  --line-rgb: 4, 120, 87;       /* what the canvas animations draw with */
+  --brand-rgb: 168,115,10;      /* deep-brand hairlines/glows as r,g,b */
+  --line-rgb: 168,115,10;       /* what the canvas animations draw with */
 
   /* names kept as --gold* on purpose — every var(--gold...) reference
      site-wide still means "the one brand accent color," which is what
@@ -37,17 +37,17 @@
      restoring the exact same luminance/contrast relationships the blue
      had (anywhere the blue was legible against black or white, this
      gold still is, since it's the same transform run in reverse).
-     --gold-deep is now also every former rgba(52,211,153,X) hairline
+     --gold-deep is now also every former rgba(226,177,63,X) hairline
      border/glow's RGB (138,106,31 — same values, same alphas), swapped
      in for the same reason as the text/background flip above: a pale
      gold line barely visible against black just disappears entirely
      against white, where the deeper gold still reads as a clear,
      intentional hairline. */
-  --gold: #10b981;
-  --gold-soft: #6ee7b7;
-  --gold-deep: #047857;
+  --gold: #d6a01c;
+  --gold-soft: #f0cd6e;
+  --gold-deep: #a8730a;
 
-  --accent: 16, 185, 129;      /* r,g,b */
+  --accent: 214,160,28;      /* r,g,b */
 
   --ease-out: cubic-bezier(.16,1,.3,1);
   --ease-in-out: cubic-bezier(.65,0,.35,1);
@@ -71,15 +71,15 @@ html[data-theme="dark"]{
   --ink-text: #ece9e2;
   --ink-text-dim: #b4b0a6;
   --ink-rgb: 236, 233, 226;
-  --paper: #0a110f;
-  --paper-soft: #101a16;
-  --card: #111c18;
-  --card-2: #0d1612;
-  --brand-rgb: 52, 211, 153;
-  --line-rgb: 52, 211, 153;
-  --gold: #34d399;
-  --gold-soft: #6ee7b7;
-  --gold-deep: #34d399;
+  --paper: #0c0b09;
+  --paper-soft: #151310;
+  --card: #171512;
+  --card-2: #110f0c;
+  --brand-rgb: 226,177,63;
+  --line-rgb: 226,177,63;
+  --gold: #e2b13f;
+  --gold-soft: #f0cd6e;
+  --gold-deep: #e2b13f;
   color-scheme: dark;
 }
 
@@ -105,7 +105,7 @@ html[data-theme="dark"]{
   width:100%;
   transform-origin:left center;
   transform:scaleX(var(--scroll-progress, 0));
-  background:linear-gradient(90deg, #34d399, #a7f3d0);
+  background:linear-gradient(90deg, #e2b13f, #fae1a0);
   box-shadow:0 0 8px rgba(var(--brand-rgb),.5);
 }
 @media (prefers-reduced-motion:reduce){
@@ -551,7 +551,7 @@ body, a{ cursor:none; }
   border-color:var(--gold-deep);
 }
 .custom-cursor.is-view .cursor-ring{
-  border-color:#a7f3d0;
+  border-color:#fae1a0;
   animation:cursorGlowPulseActive 1.3s ease-in-out infinite;
 }
 
@@ -640,7 +640,7 @@ body, a{ cursor:none; }
   height:min(480px, 90vw);
   transform:translate(-50%,-50%) scale(.3);
   border-radius:50%;
-  background:radial-gradient(circle, rgba(52,211,153,.5), rgba(52,211,153,0) 70%);
+  background:radial-gradient(circle, rgba(226,177,63,.5), rgba(226,177,63,0) 70%);
   opacity:0;
   z-index:0;
   pointer-events:none;
@@ -663,7 +663,7 @@ body, a{ cursor:none; }
   font-size:.72rem;
   letter-spacing:.4em;
   text-transform:uppercase;
-  color:rgba(110,231,183,.65);
+  color:rgba(240,205,110,.65);
 }
 /* its own font on purpose — everything else on the site is Fraunces
    (headings) or Inter (body); Space Grotesk's confident, slightly
@@ -852,10 +852,10 @@ body, a{ cursor:none; }
 }
 /* the "encouraging" beat: a concrete positive result, styled apart
    from the quote so it reads like a quick win at a glance.
-   BUG FIX: per the white rebrand, the old pale green (#8CE99A text on
+   BUG FIX: per the white rebrand, the old pale green (#f2d27c text on
    a near-transparent green wash) lost most of its contrast once the
    card itself went from dark glass to solid white — switched to
-   Google's own brand green (#0F9D58, also used in the G mark below)
+   Google's own brand green (#c48e18, also used in the G mark below)
    at full strength on a light green tint, which stays legible either
    way. */
 .testimonial-result{
@@ -865,9 +865,9 @@ body, a{ cursor:none; }
   font-size:.8rem;
   font-weight:600;
   letter-spacing:.01em;
-  color:#0F9D58;
-  background:rgba(15,157,88,.1);
-  border:1px solid rgba(15,157,88,.3);
+  color:#c48e18;
+  background:rgba(196,142,24,.1);
+  border:1px solid rgba(196,142,24,.3);
   border-radius:999px;
   padding:.4em .9em;
   margin-bottom:.9rem;
@@ -883,9 +883,9 @@ body, a{ cursor:none; }
   animation:testimonialResultGlitch .5s steps(2, end);
 }
 @keyframes testimonialResultGlitch{
-  0%, 100%{ box-shadow:none; border-color:rgba(15,157,88,.3); }
+  0%, 100%{ box-shadow:none; border-color:rgba(196,142,24,.3); }
   30%{ box-shadow:0 0 8px rgba(var(--brand-rgb),.45); border-color:var(--gold-deep); }
-  60%{ box-shadow:none; border-color:rgba(15,157,88,.3); }
+  60%{ box-shadow:none; border-color:rgba(196,142,24,.3); }
   80%{ box-shadow:0 0 6px rgba(var(--brand-rgb),.3); border-color:var(--gold-deep); }
 }
 /* the real "posted on Google" pattern — a small instance of the actual
@@ -1501,7 +1501,7 @@ body, a{ cursor:none; }
   align-items:center;
   justify-content:center;
   gap:.6rem;
-  background:linear-gradient(160deg, #d1fae5, #f3f1ec);
+  background:linear-gradient(160deg, #fef3cd, #f3f1ec);
 }
 .content-film-placeholder-icon{
   display:flex;
@@ -1638,7 +1638,7 @@ body, a{ cursor:none; }
 }
 .faq-item.is-open .faq-chevron{ transform:rotate(-135deg); }
 /* Awwwards personality pass — a brief glitch-spark on the chevron right
-   as a question opens, same highlight color (#a7f3d0) the hero's own
+   as a question opens, same highlight color (#fae1a0) the hero's own
    title/CTA glitch-dissolve already established elsewhere on the site.
    Toggled by js/faq.js's openItem(); removed on animationend so it
    never lingers or restarts on its own. */
@@ -1647,8 +1647,8 @@ body, a{ cursor:none; }
 }
 @keyframes faqChevronGlitch{
   0%, 50%, 100%{ border-color:var(--gold-deep); filter:none; }
-  25%{ border-color:#a7f3d0; filter:drop-shadow(0 0 4px rgba(167,243,208,.85)); }
-  75%{ border-color:#a7f3d0; filter:drop-shadow(0 0 6px rgba(167,243,208,.85)); }
+  25%{ border-color:#fae1a0; filter:drop-shadow(0 0 4px rgba(250,225,160,.85)); }
+  75%{ border-color:#fae1a0; filter:drop-shadow(0 0 6px rgba(250,225,160,.85)); }
 }
 .faq-answer{
   height:0;
@@ -1696,7 +1696,7 @@ body, a{ cursor:none; }
      background; the section's own background was the one piece still
      built for the old dark theme. Gold stops swapped for emerald ones
      per the later site-wide accent color change. */
-  background:linear-gradient(120deg, var(--paper), #d1fae5, #a7f3d0, #d1fae5, var(--paper));
+  background:linear-gradient(120deg, var(--paper), #fef3cd, #fae1a0, #fef3cd, var(--paper));
   background-size:400% 400%;
   animation:quoteBgSweep 26s ease-in-out infinite;
   padding:clamp(4rem, 10vw, 8rem) clamp(1.5rem, 5vw, 4rem);
@@ -1755,7 +1755,7 @@ body, a{ cursor:none; }
    it — its own animation, offset in timing so it doesn't just match
    the backdrop 1:1 the whole time */
 /* BUG FIX: per the white rebrand — this used to be an all-white/pale-
-   gold shine gradient (#fff/#ffe27a/#34d399/#fff6d8), which read as a
+   gold shine gradient (#fff/#ffe27a/#e2b13f/#fff6d8), which read as a
    premium shimmer against the old dark quote-section background but
    has no dark anchor at all, so it goes nearly invisible against the
    new light one (confirmed visually: the heading was barely legible,
@@ -1791,7 +1791,7 @@ body, a{ cursor:none; }
   gap:1.1rem;
 }
 .quote-rating{ display:flex; align-items:center; gap:.7rem; }
-.quote-stars{ color:#34d399; letter-spacing:.15em; font-size:1.05rem; }
+.quote-stars{ color:#e2b13f; letter-spacing:.15em; font-size:1.05rem; }
 .quote-rating-text{ font-size:.9rem; color:rgba(var(--ink-rgb),.8); }
 .quote-rating-text strong{ color:var(--ink-text); }
 
@@ -2073,7 +2073,7 @@ body, a{ cursor:none; }
   padding:1rem 1.5rem;
   border:none;
   border-radius:14px;
-  background:linear-gradient(120deg, #047857, #34d399, #10b981, #047857);
+  background:linear-gradient(120deg, #a8730a, #e2b13f, #d6a01c, #a8730a);
   background-size:300% 100%;
   animation:quoteBgSweep 8s ease-in-out infinite;
   color:#0a0908;
@@ -2096,11 +2096,11 @@ body, a{ cursor:none; }
 .quote-form.is-sending .quote-submit{ opacity:.75; pointer-events:none; }
 .quote-form.is-sent .quote-submit-label{ display:none; }
 .quote-form.is-sent .quote-submit-check{ display:block; }
-.quote-form.is-sent .quote-submit{ background:linear-gradient(135deg, #34c77b, #1fa863); color:#fff; animation:none; }
+.quote-form.is-sent .quote-submit{ background:linear-gradient(135deg, #dcae3c, #c9921c); color:#fff; animation:none; }
 
 .quote-success{
   font-size:.9rem;
-  color:#1fa863;
+  color:#c9921c;
   text-align:center;
   opacity:0;
   max-height:0;
@@ -2545,14 +2545,14 @@ body, a{ cursor:none; }
      white to a more filled green" — a vertical wash from the site's
      own white/cream into brand emerald, paired with the animated node
      network canvas just below for the "web feel" from the reference
-     image. Capped at #10b981 (not a near-black green) rather than
+     image. Capped at #d6a01c (not a near-black green) rather than
      matching that reference's much darker tone, specifically so the
      dark-ink card captions sitting directly on this background (not on
      the white card chrome) stay legible the whole way down — verified
      contrast, not a guess.
      BUG FIX: per direct follow-up, "I would like the green from section
      live demos to turn back to white when scrolling into how its built
-     section" — this used to end solid #10b981 right at the section's
+     section" — this used to end solid #d6a01c right at the section's
      own bottom edge, meeting #ourProcessSection's flat var(--paper) as a hard
      seam. The green now peaks earlier (80% instead of 100%) and fades
      back to that same var(--paper) by the very bottom, so the handoff into
@@ -2560,7 +2560,7 @@ body, a{ cursor:none; }
      every live-demo-* text color sitting directly on this background is
      dark ink regardless (see the comment above), so fading the tail back
      to white doesn't cost any contrast. */
-  background:linear-gradient(180deg, var(--paper) 0%, #d1fae5 30%, #6ee7b7 55%, #10b981 80%, var(--paper) 100%);
+  background:linear-gradient(180deg, var(--paper) 0%, #fef3cd 30%, #f0cd6e 55%, #d6a01c 80%, var(--paper) 100%);
   padding:clamp(3.5rem, 8vw, 6rem) 0;
 }
 .live-demo-network{
@@ -2760,7 +2760,7 @@ body, a{ cursor:none; }
   animation:liveDemoStatusPulse 1s ease-in-out infinite;
 }
 .live-demo-card.is-loaded .live-demo-status{ color:var(--gold-deep); }
-.live-demo-card.is-loaded .live-demo-status::before{ background:#10b981; }
+.live-demo-card.is-loaded .live-demo-status::before{ background:#d6a01c; }
 @keyframes liveDemoStatusPulse{
   0%,100%{ opacity:.35; }
   50%{ opacity:1; }
@@ -3174,7 +3174,7 @@ html[data-theme="dark"] .hero-title-em{ --em-gold-a:#e2b13f; --em-gold-b:#ffe49a
      cause of the hero lag (profiled). */
 }
 .hero-title-char.is-glitching{
-  /* BUG FIX: this used to flash near-white (#a7f3d0) to pop against the
+  /* BUG FIX: this used to flash near-white (#fae1a0) to pop against the
      old near-black hero and the title's own gold gradient — against the
      new white hero and the title's new solid dark-ink fill, a near-
      white flash is the one color that would actually vanish mid-
@@ -3194,8 +3194,8 @@ html[data-theme="dark"] .hero-title-em{ --em-gold-a:#e2b13f; --em-gold-b:#ffe49a
   display:inline-block;
 }
 .hero-cta-char.is-glitching{
-  color:#d1fae5;
-  text-shadow:0 0 6px rgba(209,250,229,.95), 0 0 14px rgba(255,255,255,.6);
+  color:#fef3cd;
+  text-shadow:0 0 6px rgba(254,243,205,.95), 0 0 14px rgba(255,255,255,.6);
 }
 /* per direct request: "dissolve the title" while a step is open — a
    soft fade/blur/lift out, not just a plain opacity cut */
@@ -3469,23 +3469,23 @@ html[data-theme="dark"] .hero-title-em{ --em-gold-a:#e2b13f; --em-gold-b:#ffe49a
      clear, premium contrast against white, rather than competing with
      it. The glint sweep (::before below) stays; it works over any
      base color. */
-  /* premium glass (per direct request): a translucent emerald body that
+  /* premium glass (per direct request): a translucent gold body that
      deepens toward the bottom, a bright hairline along the top edge, a soft
      inner glow at the bottom, a glossy reflection on the upper half (::after)
      and a moving glint (::before). No backdrop-filter anywhere (it froze this
      site before) — the depth comes from layered gradients and shadows only. */
-  color:#fff;
-  text-shadow:0 1px 1px rgba(2, 60, 42, .55), 0 0 14px rgba(2, 60, 42, .25);
+  color:#2a1b02;
+  text-shadow:0 1px 0 rgba(255, 240, 190, .65);
   background:
-    radial-gradient(120% 90% at 50% 130%, rgba(110, 255, 205, .55), rgba(110, 255, 205, 0) 60%),
-    linear-gradient(180deg, rgba(52, 211, 153, .92) 0%, rgba(16, 150, 105, .94) 48%, rgba(4, 105, 76, .97) 100%);
+    radial-gradient(120% 90% at 50% 130%, rgba(255,220,120, .55), rgba(255,220,120, 0) 60%),
+    linear-gradient(180deg, rgba(244,206,98, .94) 0%, rgba(222,170,38, .95) 48%, rgba(178,122,12, .97) 100%);
   border:1px solid rgba(255, 255, 255, .55);
-  border-bottom-color:rgba(4, 80, 58, .55);
+  border-bottom-color:rgba(90,60,6, .55);
   box-shadow:
-    0 14px 30px -10px rgba(4, 120, 87, .65),
-    0 2px 6px rgba(4, 80, 58, .25),
+    0 14px 30px -10px rgba(168,115,10, .65),
+    0 2px 6px rgba(90,60,6, .25),
     inset 0 1.5px 0 rgba(255, 255, 255, .85),
-    inset 0 -10px 18px -6px rgba(170, 255, 225, .45),
+    inset 0 -10px 18px -6px rgba(255,232,170, .45),
     inset 0 0 0 1px rgba(255, 255, 255, .12);
   transition:transform .3s var(--ease-out), box-shadow .3s var(--ease-out), filter .3s var(--ease-out);
 }
@@ -3536,10 +3536,10 @@ html[data-theme="dark"] .hero-title-em{ --em-gold-a:#e2b13f; --em-gold-b:#ffe49a
   transform:translateY(-3px) scale(1.035);
   filter:saturate(1.12) brightness(1.04);
   box-shadow:
-    0 20px 38px -10px rgba(4, 120, 87, .75),
-    0 3px 8px rgba(4, 80, 58, .28),
+    0 20px 38px -10px rgba(168,115,10, .75),
+    0 3px 8px rgba(90,60,6, .28),
     inset 0 1.5px 0 rgba(255, 255, 255, .95),
-    inset 0 -10px 20px -6px rgba(190, 255, 235, .6),
+    inset 0 -10px 20px -6px rgba(255,240,200, .6),
     inset 0 0 0 1px rgba(255, 255, 255, .18);
 }
 .process-hero-cta:active{ transform:translateY(0) scale(.98); filter:brightness(.97); }
@@ -3725,12 +3725,12 @@ html[data-theme="dark"] .hero-title-em{ --em-gold-a:#e2b13f; --em-gold-b:#ffe49a
   transform:translateX(-50%) scaleY(var(--timeline-progress, 0));
   transform-origin:top center;
   background:linear-gradient(180deg, var(--gold-soft), var(--gold), var(--gold-deep));
-  filter:drop-shadow(0 0 6px rgba(52,211,153,.8));
+  filter:drop-shadow(0 0 6px rgba(226,177,63,.8));
   animation:timelineFillGlow 2.4s ease-in-out infinite;
 }
 @keyframes timelineFillGlow{
-  0%, 100%{ filter:drop-shadow(0 0 4px rgba(52,211,153,.6)); }
-  50%{ filter:drop-shadow(0 0 10px rgba(52,211,153,1)); }
+  0%, 100%{ filter:drop-shadow(0 0 4px rgba(226,177,63,.6)); }
+  50%{ filter:drop-shadow(0 0 10px rgba(226,177,63,1)); }
 }
 @media (prefers-reduced-motion:reduce){
   .process-timeline-fill{ animation:none; }
@@ -3781,7 +3781,7 @@ html[data-theme="dark"] .hero-title-em{ --em-gold-a:#e2b13f; --em-gold-b:#ffe49a
 }
 @keyframes timelineNumberPop{
   0%{ transform:scale(1); }
-  45%{ transform:scale(1.3); box-shadow:0 10px 30px -8px rgba(var(--brand-rgb),.8), 0 0 0 6px var(--paper), 0 0 18px rgba(52,211,153,.9); }
+  45%{ transform:scale(1.3); box-shadow:0 10px 30px -8px rgba(var(--brand-rgb),.8), 0 0 0 6px var(--paper), 0 0 18px rgba(226,177,63,.9); }
   100%{ transform:scale(1); }
 }
 @media (prefers-reduced-motion:reduce){
@@ -3809,8 +3809,8 @@ html[data-theme="dark"] .hero-title-em{ --em-gold-a:#e2b13f; --em-gold-b:#ffe49a
   36%{ transform:scale(1.08) translateX(-3px); }
   48%{ transform:scale(1.08) translateX(3px); }
   60%{ transform:scale(1.1) translateX(-2px); }
-  70%{ transform:scale(1.35); box-shadow:0 0 42px 10px rgba(52,211,153,.9), 0 0 0 6px var(--paper); }
-  100%{ transform:scale(.001); box-shadow:0 0 0 0 rgba(52,211,153,0), 0 0 0 6px var(--paper); }
+  70%{ transform:scale(1.35); box-shadow:0 0 42px 10px rgba(226,177,63,.9), 0 0 0 6px var(--paper); }
+  100%{ transform:scale(.001); box-shadow:0 0 0 0 rgba(226,177,63,0), 0 0 0 6px var(--paper); }
 }
 .ptn-shard{
   position:absolute;
@@ -4002,17 +4002,17 @@ html.theme-fade, html.theme-fade *{
   transition:background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease, stroke .35s ease, box-shadow .35s ease !important;
 }
 
-html[data-theme="dark"] ::selection{ color:#0a110f; }
+html[data-theme="dark"] ::selection{ color:#0c0b09; }
 
 /* section backdrops that were light-to-green washes */
 html[data-theme="dark"] .live-demo-section{
-  background:linear-gradient(180deg, var(--paper) 0%, #0c241d 30%, #0d4a38 55%, #0b6b4d 80%, var(--paper) 100%);
+  background:linear-gradient(180deg, var(--paper) 0%, #1c1710 30%, #5e4108 55%, #8a5d08 80%, var(--paper) 100%);
 }
 html[data-theme="dark"] .quote-section{
-  background:linear-gradient(120deg, var(--paper), #0c241d, #0f3d30, #0c241d, var(--paper));
+  background:linear-gradient(120deg, var(--paper), #1c1710, #4a3306, #1c1710, var(--paper));
 }
 html[data-theme="dark"] .content-film-placeholder-frame{
-  background:linear-gradient(160deg, #0f2a22, var(--card-2));
+  background:linear-gradient(160deg, #201a11, var(--card-2));
 }
 
 /* glass browser frame around the demos */
@@ -4162,12 +4162,12 @@ html[data-theme="dark"] select:-webkit-autofill{
   transform-origin:top center;
   background:linear-gradient(180deg, var(--gold-soft), var(--gold), var(--gold-deep));
   border-radius:2px;
-  filter:drop-shadow(0 0 6px rgba(52,211,153,.8));
+  filter:drop-shadow(0 0 6px rgba(226,177,63,.8));
   animation:csFillGlow 2.4s ease-in-out infinite;
 }
 @keyframes csFillGlow{
-  0%, 100%{ filter:drop-shadow(0 0 4px rgba(52,211,153,.6)); }
-  50%{ filter:drop-shadow(0 0 10px rgba(52,211,153,1)); }
+  0%, 100%{ filter:drop-shadow(0 0 4px rgba(226,177,63,.6)); }
+  50%{ filter:drop-shadow(0 0 10px rgba(226,177,63,1)); }
 }
 .cs-timeline.is-idle .cs-fill{ animation-play-state:paused; }
 .cs-step{
@@ -4215,7 +4215,7 @@ html[data-theme="dark"] select:-webkit-autofill{
 }
 @keyframes csNumberPop{
   0%{ transform:scale(1); }
-  45%{ transform:scale(1.3); box-shadow:0 10px 30px -8px rgba(var(--brand-rgb), .8), 0 0 0 6px var(--paper), 0 0 18px rgba(52,211,153,.9); }
+  45%{ transform:scale(1.3); box-shadow:0 10px 30px -8px rgba(var(--brand-rgb), .8), 0 0 0 6px var(--paper), 0 0 18px rgba(226,177,63,.9); }
   100%{ transform:scale(1); }
 }
 .cs-card{
@@ -4271,7 +4271,7 @@ html[data-theme="dark"] select:-webkit-autofill{
   display:inline-block;
   padding:.95rem 1.9rem;
   border-radius:999px;
-  background:linear-gradient(120deg, #047857, #34d399, #10b981, #047857);
+  background:linear-gradient(120deg, #a8730a, #e2b13f, #d6a01c, #a8730a);
   background-size:200% 100%;
   color:#0a0908;
   font-weight:600;

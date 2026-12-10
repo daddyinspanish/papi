@@ -16,7 +16,7 @@
   const btn = document.getElementById('themeToggle');
   const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
   const KEY = 'papi-theme';
-  const META_COLORS = { light: '#f8f6f2', dark: '#0a110f' };
+  const META_COLORS = { light: '#f8f6f2', dark: '#0c0b09' };
 
   function get(){ return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   function cssVar(name){ return getComputedStyle(root).getPropertyValue(name).trim(); }

@@ -33,8 +33,8 @@
   const isPhone = () => window.innerWidth < 640;
 
   const PALETTES = {
-    light: { rgb: '4,120,87', alpha: 1 },
-    dark:  { rgb: '52,211,153', alpha: 0.9 },
+    light: { rgb: '168,115,10', alpha: 1 },
+    dark:  { rgb: '226,177,63', alpha: 0.9 },
   };
 
   // ---- geometry (built once per size class)

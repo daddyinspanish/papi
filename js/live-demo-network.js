@@ -37,19 +37,19 @@
     nodeRadius: 1.4,
   };
 
-  let DARK_RGB = [4, 120, 87];   // matches --gold-deep, for the white/light top
+  let DARK_RGB = [168,115,10];   // matches --gold-deep, for the white/light top
   // per direct follow-up request, "make the background color of the
   // connecting dots a bit more darker" — this used to fade all the way
   // to a pale, near-white mint toward the bottom; darkened to a deep
   // green instead so the whole network reads as deliberately dark
   // rather than washing out against the section's own saturated-green
   // backdrop down there.
-  let LIGHT_RGB = [10, 70, 52];
+  let LIGHT_RGB = [70,50,10];
   // dark theme: the section is a deep green wash, so the network is drawn in
   // light mint instead (re-read when the visitor flips the theme)
   function readTheme(){
-    if(document.documentElement.getAttribute('data-theme') === 'dark'){ DARK_RGB = [110, 231, 183]; LIGHT_RGB = [167, 243, 208]; }
-    else { DARK_RGB = [4, 120, 87]; LIGHT_RGB = [10, 70, 52]; }
+    if(document.documentElement.getAttribute('data-theme') === 'dark'){ DARK_RGB = [240,205,110]; LIGHT_RGB = [250,225,160]; }
+    else { DARK_RGB = [168,115,10]; LIGHT_RGB = [70,50,10]; }
   }
   readTheme();
   window.addEventListener('papi:themechange', readTheme);

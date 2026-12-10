@@ -76,8 +76,8 @@
       g.setTransform(DPR, 0, 0, DPR, 0, 0);
       g.font = `${FONT_SIZE}px "Courier New", monospace`;
       g.textBaseline = 'top';
-      // brand accent color — kept in sync with --gold-soft (#6ee7b7)
-      g.fillStyle = 'rgb(110,231,183)';
+      // brand accent color — kept in sync with --gold-soft (#f0cd6e)
+      g.fillStyle = 'rgb(240,205,110)';
       g.fillText(CHARS[i], 1, 1);
       sprites.push(c);
     }

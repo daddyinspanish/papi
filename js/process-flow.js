@@ -37,7 +37,7 @@
   const readVar = (n, fallback) => (getComputedStyle(rootEl).getPropertyValue(n).trim() || fallback);
   const isDarkTheme = () => rootEl.getAttribute('data-theme') === 'dark';
   // brand emerald + a brighter accent line; lighter pair on the dark theme
-  let COLORS = ['4,120,87', '16,185,129'];
+  let COLORS = ['168,115,10', '214,160,28'];
   let ALPHA_SCALE = 1;
   // palette keyed off the data-theme attribute and re-checked every frame (see
   // the note in js/hero-grid.js: a theme read once at load could go stale)
@@ -47,7 +47,7 @@
     const t = dark ? 'dark' : 'light';
     if(t === themeSeen) return;
     themeSeen = t;
-    COLORS = dark ? ['52,211,153', '110,231,183'] : ['4,120,87', '16,185,129'];
+    COLORS = dark ? ['226,177,63', '240,205,110'] : ['168,115,10', '214,160,28'];
     ALPHA_SCALE = dark ? 0.8 : 1;
   }
   readTheme();

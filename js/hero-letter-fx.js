@@ -148,7 +148,7 @@
     const e = q / 40;
     r.el.style.translate = `0 ${(-LIFT * e).toFixed(2)}px`;
     r.el.style.scale = (1 + (SCALE - 1) * e).toFixed(3);
-    r.el.style.color = `color-mix(in srgb, ${r.baseColor}, #10b981 ${Math.round(e * 85)}%)`;
+    r.el.style.color = `color-mix(in srgb, ${r.baseColor}, #d6a01c ${Math.round(e * 85)}%)`;
   }
   function frame(ts){
     rafId = 0;

@@ -120,7 +120,7 @@
   const rootEl = document.documentElement;
   const readVar = (n, fallback) => (getComputedStyle(rootEl).getPropertyValue(n).trim() || fallback);
   const isDarkTheme = () => rootEl.getAttribute('data-theme') === 'dark';
-  let LINE_RGB = '4,120,87';
+  let LINE_RGB = '168,115,10';
   let ALPHA_SCALE = 1;
   // BUG FIX, per a report from Instagram's in-app browser: the page went dark
   // but this canvas kept drawing with the LIGHT palette (cream background
@@ -133,7 +133,7 @@
   // --paper / --line-rgb in css/style.css.
   const PALETTES = {
     light: { paper: '#f8f6f2', line: '24,22,20', alpha: 0.85 },
-    dark:  { paper: '#0a110f', line: '236,238,236', alpha: 0.5 },
+    dark:  { paper: '#0c0b09', line: '236,238,236', alpha: 0.5 },
   };
   let themeSeen = '';
   function readTheme(){

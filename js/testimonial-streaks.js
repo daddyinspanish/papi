@@ -38,8 +38,8 @@
   const readVar = (n, fallback) => (getComputedStyle(rootEl).getPropertyValue(n).trim() || fallback);
   const isDarkTheme = () => rootEl.getAttribute('data-theme') === 'dark';
   const PALETTES = {
-    light: ['4,120,87', '4,120,87', '16,185,129', '5,150,105', '52,211,153'],
-    dark: ['52,211,153', '110,231,183', '16,185,129', '52,211,153', '167,243,208'],
+    light: ['168,115,10', '168,115,10', '214,160,28', '190,135,20', '226,177,63'],
+    dark: ['226,177,63', '240,205,110', '214,160,28', '226,177,63', '250,225,160'],
   };
   let PALETTE = PALETTES.light;
   // re-checked every frame (see the note in js/hero-grid.js)
