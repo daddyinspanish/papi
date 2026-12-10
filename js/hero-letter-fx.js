@@ -23,17 +23,14 @@
    the two effects run independently without fighting over one property.
 =================================================================== */
 (function(){
-  if(window.matchMedia && (window.matchMedia('(hover: none), (pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-
   const hero = document.querySelector('.process-hero');
   const titleEl = document.querySelector('.process-hero-title');
   const subEl = document.querySelector('.process-hero-sub');
   if(!hero || (!titleEl && !subEl)) return;
 
   if(subEl){
-    // the subtitle now holds two stacked lines (rotated by js/hero-rotator.js),
-    // so split by walking TEXT NODES to keep that markup intact (same
-    // technique and reason as the title split in js/scroll-journey-hero.js)
+    // split by walking TEXT NODES (same technique and reason as the title
+    // split in js/scroll-journey-hero.js)
     const nodes = [];
     const walker = document.createTreeWalker(subEl, NodeFilter.SHOW_TEXT);
     while(walker.nextNode()) nodes.push(walker.currentNode);
@@ -56,6 +53,11 @@
       node.parentNode.replaceChild(frag, node);
     });
   }
+
+  // the cursor effect itself is desktop-only: skipped on touch devices and under
+  // reduced motion. (The subtitle split ABOVE runs everywhere, because
+  // js/hero-subtitle-type.js types it out on every device.)
+  if(window.matchMedia && (window.matchMedia('(hover: none), (pointer: coarse)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
 
   const chars = [
     ...(titleEl ? Array.from(titleEl.querySelectorAll('.hero-title-char')) : []),

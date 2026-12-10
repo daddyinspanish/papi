@@ -3056,6 +3056,32 @@ body, a{ cursor:none; }
 .hero-title-unit{ display:inline-block; white-space:nowrap; }
 .hero-title-rest{ display:inline-block; white-space:nowrap; }
 
+/* hero subtitle typewriter (js/hero-subtitle-type.js): letters not yet typed are
+   transparent (they still take up space, so nothing reflows), and the caret is
+   zero-width with a drawn bar so it never shifts the text */
+.process-hero-sub.is-typing .hero-sub-char:not(.is-typed){ opacity:0; }
+.hero-sub-caret{
+  display:inline-block;
+  position:relative;
+  width:0;
+  height:1em;
+  vertical-align:baseline;
+}
+.hero-sub-caret::after{
+  content:'';
+  position:absolute;
+  left:1px;
+  top:.14em;
+  width:2px;
+  height:1.05em;
+  border-radius:1px;
+  background:var(--gold-deep);
+  animation:heroSubCaretBlink 1s steps(1) infinite;
+  transition:opacity .6s ease;
+}
+.hero-sub-caret.is-done::after{ opacity:0; animation:none; }
+@keyframes heroSubCaretBlink{ 0%,49%{ opacity:1; } 50%,100%{ opacity:0; } }
+
 /* per direct request, "I want the cursor to have an effect on the title
    letters and subtitles letters too" — js/hero-letter-fx.js drives
    `translate`/`scale`/`color` on each letter based on cursor proximity;
