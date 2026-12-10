@@ -210,7 +210,7 @@ setTimeout(function(){
      what the browser's cache thought. BUMP THIS EXACT STRING (all
      occurrences in this file) whenever any css/js file's contents
      change — a stale version string here defeats the entire point. -->
-<link rel="stylesheet" href="css/style.css?v=20261210-3">
+<link rel="stylesheet" href="css/style.css?v=20261210-4">
 
 <!-- structured data — per direct request, so search engines/AI tools
      have an explicit, machine-readable answer for "what is this and
@@ -320,7 +320,7 @@ setTimeout(function(){
            lock-until-4-steps-done gating this used to have doesn't
            make sense anymore now that the steps live in their own
            section further down the page -->
-      <a href="#liveDemoSection" class="process-hero-cta">View our work</a>
+      <a href="#contentFilmSection" class="process-hero-cta">View our work</a>
 
       <!-- per direct request: "add the social media icons we had before,
            under the view our work button" — originally reused the
@@ -362,6 +362,93 @@ setTimeout(function(){
   </section>
 
 </main>
+
+<!-- ============ CONTENT & FILM — per direct request, a new service
+     section: Papi also plans and films content, not just builds sites.
+     Messaging is scoped to dental practices specifically per direct
+     request, not the general multi-industry pitch the rest of the page
+     makes. Video grid is built by js/content-film.js from its own
+     VIDEOS array (same pattern as js/logo-marquee.js) — currently
+     empty of real footage, so it renders clearly-labeled placeholder
+     slots instead of hiding (unlike the logo marquee, this section was
+     explicitly asked to be visible now), ready to swap in real clips
+     the moment they exist. ============ -->
+<section class="content-film-section" id="contentFilmSection">
+  <div class="content-film-inner">
+    <p class="content-film-eyebrow" data-reveal>Content &amp; Film</p>
+    <h2 class="content-film-title" data-reveal data-reveal-delay="100">Content strategy built for <em>all businesses.</em></h2>
+    <p class="content-film-sub" data-reveal data-reveal-delay="200">Posting random videos doesn't grow a practice — a real strategy does. We plan, film, and manage the content that turns views into booked patients, not just likes.</p>
+    <div class="cf-carousel" id="contentFilmGrid"></div>
+  </div>
+</section>
+
+<!-- ============ LOGO MARQUEE — per direct request, sits directly under the
+     portfolio videos: "Trusted by:" + an auto-scrolling, seamlessly-looping
+     row of client logos (same size box each, transparent backgrounds).
+     Logos are listed in js/logo-marquee.js. ============ -->
+<section class="logo-marquee-section" id="logoMarqueeSection">
+  <p class="logo-marquee-label">Trusted by:</p>
+  <div class="logo-marquee-track-wrap">
+    <div class="logo-marquee-track" id="logoMarqueeTrack"></div>
+  </div>
+</section>
+
+<!-- ============ HOW CONTENT STRATEGY WORKS — per direct request, a short
+     step-by-step under the videos explaining how a content strategy helps
+     film the right content and reach the ideal customer. Timing copy
+     matches the FAQ's own filming/editing answers. Same scroll-driven motion
+     as the "How it's built" steps (js/content-strategy.js): a line that fills
+     as you scroll, numbers that pop, only the current card lifted. ============ -->
+<section class="cs-section" id="contentStrategySection">
+  <!-- connected-dot sphere that forms as the steps scroll (js/strategy-ball.js) -->
+  <div class="cs-ball-wrap" aria-hidden="true"><canvas class="cs-ball" id="csBall"></canvas></div>
+  <div class="cs-inner">
+    <p class="cs-eyebrow" data-reveal>Content strategy</p>
+    <h2 class="cs-title" data-reveal data-reveal-delay="100">How content strategy <em>works.</em></h2>
+    <p class="cs-sub" data-reveal data-reveal-delay="200">Every video starts with a plan. It's how we film the right content and put it in front of the customers you actually want.</p>
+
+    <ol class="cs-timeline" id="csTimeline">
+      <li class="cs-step">
+        <span class="cs-num" aria-hidden="true">1</span>
+        <div class="cs-card">
+          <p class="cs-label">Step 1</p>
+          <h3 class="cs-step-title">Know your customer</h3>
+          <p class="cs-text">We start with who you want to reach: what they search for, what they ask before they book, and what makes them hesitate.</p>
+          <p class="cs-tags">Audience · Questions · Goals</p>
+        </div>
+      </li>
+      <li class="cs-step">
+        <span class="cs-num" aria-hidden="true">2</span>
+        <div class="cs-card">
+          <p class="cs-label">Step 2</p>
+          <h3 class="cs-step-title">Plan the content</h3>
+          <p class="cs-text">We turn that into a plan: the topics, hooks and formats that speak to them, and how many videos your business actually needs.</p>
+          <p class="cs-tags">Topics · Hooks · Video count</p>
+        </div>
+      </li>
+      <li class="cs-step">
+        <span class="cs-num" aria-hidden="true">3</span>
+        <div class="cs-card">
+          <p class="cs-label">Step 3</p>
+          <h3 class="cs-step-title">Film the right content</h3>
+          <p class="cs-text">With a plan in hand, filming is focused. Depending on your plan and the number of videos, everything can be filmed in a day or two.</p>
+          <p class="cs-tags">On location · Directed · 1–2 days</p>
+        </div>
+      </li>
+      <li class="cs-step">
+        <span class="cs-num" aria-hidden="true">4</span>
+        <div class="cs-card">
+          <p class="cs-label">Step 4</p>
+          <h3 class="cs-step-title">Edit and deliver</h3>
+          <p class="cs-text">Every video is edited and ready to post, with next-day delivery for most content.</p>
+          <p class="cs-tags">Editing · Next-day delivery · Ready to post</p>
+        </div>
+      </li>
+    </ol>
+
+    <a class="cs-cta" href="#quoteSection" data-reveal data-reveal-delay="200">Get your content plan</a>
+  </div>
+</section>
 
 <!-- ============ LIVE DEMOS — now the first section after the hero: the
      before/after comparison section that used to sit here is gone
@@ -480,93 +567,6 @@ setTimeout(function(){
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
       </button>
     </div>
-  </div>
-</section>
-
-<!-- ============ CONTENT & FILM — per direct request, a new service
-     section: Papi also plans and films content, not just builds sites.
-     Messaging is scoped to dental practices specifically per direct
-     request, not the general multi-industry pitch the rest of the page
-     makes. Video grid is built by js/content-film.js from its own
-     VIDEOS array (same pattern as js/logo-marquee.js) — currently
-     empty of real footage, so it renders clearly-labeled placeholder
-     slots instead of hiding (unlike the logo marquee, this section was
-     explicitly asked to be visible now), ready to swap in real clips
-     the moment they exist. ============ -->
-<section class="content-film-section" id="contentFilmSection">
-  <div class="content-film-inner">
-    <p class="content-film-eyebrow" data-reveal>Content &amp; Film</p>
-    <h2 class="content-film-title" data-reveal data-reveal-delay="100">Content strategy built for <em>all businesses.</em></h2>
-    <p class="content-film-sub" data-reveal data-reveal-delay="200">Posting random videos doesn't grow a practice — a real strategy does. We plan, film, and manage the content that turns views into booked patients, not just likes.</p>
-    <div class="cf-carousel" id="contentFilmGrid"></div>
-  </div>
-</section>
-
-<!-- ============ LOGO MARQUEE — per direct request, sits directly under the
-     portfolio videos: "Trusted by:" + an auto-scrolling, seamlessly-looping
-     row of client logos (same size box each, transparent backgrounds).
-     Logos are listed in js/logo-marquee.js. ============ -->
-<section class="logo-marquee-section" id="logoMarqueeSection">
-  <p class="logo-marquee-label">Trusted by:</p>
-  <div class="logo-marquee-track-wrap">
-    <div class="logo-marquee-track" id="logoMarqueeTrack"></div>
-  </div>
-</section>
-
-<!-- ============ HOW CONTENT STRATEGY WORKS — per direct request, a short
-     step-by-step under the videos explaining how a content strategy helps
-     film the right content and reach the ideal customer. Timing copy
-     matches the FAQ's own filming/editing answers. Same scroll-driven motion
-     as the "How it's built" steps (js/content-strategy.js): a line that fills
-     as you scroll, numbers that pop, only the current card lifted. ============ -->
-<section class="cs-section" id="contentStrategySection">
-  <!-- connected-dot sphere that forms as the steps scroll (js/strategy-ball.js) -->
-  <div class="cs-ball-wrap" aria-hidden="true"><canvas class="cs-ball" id="csBall"></canvas></div>
-  <div class="cs-inner">
-    <p class="cs-eyebrow" data-reveal>Content strategy</p>
-    <h2 class="cs-title" data-reveal data-reveal-delay="100">How content strategy <em>works.</em></h2>
-    <p class="cs-sub" data-reveal data-reveal-delay="200">Every video starts with a plan. It's how we film the right content and put it in front of the customers you actually want.</p>
-
-    <ol class="cs-timeline" id="csTimeline">
-      <li class="cs-step">
-        <span class="cs-num" aria-hidden="true">1</span>
-        <div class="cs-card">
-          <p class="cs-label">Step 1</p>
-          <h3 class="cs-step-title">Know your customer</h3>
-          <p class="cs-text">We start with who you want to reach: what they search for, what they ask before they book, and what makes them hesitate.</p>
-          <p class="cs-tags">Audience · Questions · Goals</p>
-        </div>
-      </li>
-      <li class="cs-step">
-        <span class="cs-num" aria-hidden="true">2</span>
-        <div class="cs-card">
-          <p class="cs-label">Step 2</p>
-          <h3 class="cs-step-title">Plan the content</h3>
-          <p class="cs-text">We turn that into a plan: the topics, hooks and formats that speak to them, and how many videos your business actually needs.</p>
-          <p class="cs-tags">Topics · Hooks · Video count</p>
-        </div>
-      </li>
-      <li class="cs-step">
-        <span class="cs-num" aria-hidden="true">3</span>
-        <div class="cs-card">
-          <p class="cs-label">Step 3</p>
-          <h3 class="cs-step-title">Film the right content</h3>
-          <p class="cs-text">With a plan in hand, filming is focused. Depending on your plan and the number of videos, everything can be filmed in a day or two.</p>
-          <p class="cs-tags">On location · Directed · 1–2 days</p>
-        </div>
-      </li>
-      <li class="cs-step">
-        <span class="cs-num" aria-hidden="true">4</span>
-        <div class="cs-card">
-          <p class="cs-label">Step 4</p>
-          <h3 class="cs-step-title">Edit and deliver</h3>
-          <p class="cs-text">Every video is edited and ready to post, with next-day delivery for most content.</p>
-          <p class="cs-tags">Editing · Next-day delivery · Ready to post</p>
-        </div>
-      </li>
-    </ol>
-
-    <a class="cs-cta" href="#quoteSection" data-reveal data-reveal-delay="200">Get your content plan</a>
   </div>
 </section>
 
@@ -921,30 +921,30 @@ setTimeout(function(){
      and init.js's own bounded reveal windows can actually fire on time
      instead of queuing behind an unbounded fetch chain. Confirmed safe:
      none of these files use document.write (defer-incompatible). -->
-<script src="js/theme.js?v=20261210-3" defer></script>
-<script src="js/accent.js?v=20261210-3" defer></script>
-<script src="js/hero-grid.js?v=20261210-3" defer></script>
-<script src="js/process-hero.js?v=20261210-3" defer></script>
-<script src="js/process-flow.js?v=20261210-3" defer></script>
-<script src="js/strategy-ball.js?v=20261210-3" defer></script>
-<script src="js/content-strategy.js?v=20261210-3" defer></script>
-<script src="js/testimonial-streaks.js?v=20261210-3" defer></script>
-<script src="js/title-dock.js?v=20261210-3" defer></script>
-<script src="js/testimonials.js?v=20261210-3" defer></script>
-<script src="js/content-film.js?v=20261210-3" defer></script>
-<script src="js/logo-marquee.js?v=20261210-3" defer></script>
-<script src="js/live-demo.js?v=20261210-3" defer></script>
-<script src="js/live-demo-network.js?v=20261210-3" defer></script>
-<script src="js/faq.js?v=20261210-3" defer></script>
-<script src="js/quote-form.js?v=20261210-3" defer></script>
-<script src="js/newsletter-popup.js?v=20261210-3" defer></script>
-<script src="js/faq-chatbot.js?v=20261210-3" defer></script>
-<script src="js/cursor.js?v=20261210-3" defer></script>
-<script src="js/cursor-trail.js?v=20261210-3" defer></script>
-<script src="js/scroll-reveal.js?v=20261210-3" defer></script>
-<script src="js/scroll-dolly.js?v=20261210-3" defer></script>
-<script src="js/scroll-progress.js?v=20261210-3" defer></script>
-<script src="js/anim-idle.js?v=20261210-3" defer></script>
+<script src="js/theme.js?v=20261210-4" defer></script>
+<script src="js/accent.js?v=20261210-4" defer></script>
+<script src="js/hero-grid.js?v=20261210-4" defer></script>
+<script src="js/process-hero.js?v=20261210-4" defer></script>
+<script src="js/process-flow.js?v=20261210-4" defer></script>
+<script src="js/strategy-ball.js?v=20261210-4" defer></script>
+<script src="js/content-strategy.js?v=20261210-4" defer></script>
+<script src="js/testimonial-streaks.js?v=20261210-4" defer></script>
+<script src="js/title-dock.js?v=20261210-4" defer></script>
+<script src="js/testimonials.js?v=20261210-4" defer></script>
+<script src="js/content-film.js?v=20261210-4" defer></script>
+<script src="js/logo-marquee.js?v=20261210-4" defer></script>
+<script src="js/live-demo.js?v=20261210-4" defer></script>
+<script src="js/live-demo-network.js?v=20261210-4" defer></script>
+<script src="js/faq.js?v=20261210-4" defer></script>
+<script src="js/quote-form.js?v=20261210-4" defer></script>
+<script src="js/newsletter-popup.js?v=20261210-4" defer></script>
+<script src="js/faq-chatbot.js?v=20261210-4" defer></script>
+<script src="js/cursor.js?v=20261210-4" defer></script>
+<script src="js/cursor-trail.js?v=20261210-4" defer></script>
+<script src="js/scroll-reveal.js?v=20261210-4" defer></script>
+<script src="js/scroll-dolly.js?v=20261210-4" defer></script>
+<script src="js/scroll-progress.js?v=20261210-4" defer></script>
+<script src="js/anim-idle.js?v=20261210-4" defer></script>
 <!-- per direct request for a GSAP ScrollTrigger cinematic journey across
      Hero -> Live Demo. gsap.min.js/ScrollTrigger.min.js were already
      vendored locally from an earlier (since-reverted) 3D process-room
@@ -958,11 +958,11 @@ setTimeout(function(){
      request, that section is now a plain vertical scroll-reveal
      timeline instead (js/process-hero.js), no GSAP pin needed there
      anymore. -->
-<script src="js/vendor/gsap/gsap.min.js?v=20261210-3" defer></script>
-<script src="js/vendor/gsap/ScrollTrigger.min.js?v=20261210-3" defer></script>
-<script src="js/scroll-journey-hero.js?v=20261210-3" defer></script>
-<script src="js/hero-letter-fx.js?v=20261210-3" defer></script>
-<script src="js/scroll-journey-livedemo.js?v=20261210-3" defer></script>
-<script src="js/init.js?v=20261210-3" defer></script>
+<script src="js/vendor/gsap/gsap.min.js?v=20261210-4" defer></script>
+<script src="js/vendor/gsap/ScrollTrigger.min.js?v=20261210-4" defer></script>
+<script src="js/scroll-journey-hero.js?v=20261210-4" defer></script>
+<script src="js/hero-letter-fx.js?v=20261210-4" defer></script>
+<script src="js/scroll-journey-livedemo.js?v=20261210-4" defer></script>
+<script src="js/init.js?v=20261210-4" defer></script>
 </body>
 </html>
