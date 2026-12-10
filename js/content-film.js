@@ -201,7 +201,7 @@
      touch), while the section is off-screen, in a background tab, and
      under prefers-reduced-motion.
   ------------------------------------------------------------------ */
-  const AUTO_MS = 2000;
+  const AUTO_MS = 3800; // one turn every 3.8s: slow enough for the 1.6s glide + a pause
   const RESUME_MS = 4000;
   let autoTimer = 0;
   let modalOpen = false, hovering = false, inView = false;
@@ -355,7 +355,22 @@
     dots.forEach((d, i) => { d.classList.toggle('is-active', i === active); d.setAttribute('aria-selected', i === active ? 'true' : 'false'); });
     captionEl.textContent = VIDEOS[active].title;
   }
-  function setActive(i){ active = ((i % N) + N) % N; render(); }
+  // each turn: a motion blur sweeps over the videos as they glide (peaks mid-move,
+  // clears as they settle), so one video dissolves into the next instead of jumping
+  let turnTimer = 0;
+  function setActive(i){
+    const next = ((i % N) + N) % N;
+    const changed = next !== active;
+    active = next;
+    render();
+    if(changed && !reduceMotion){
+      stage.classList.remove('is-turning');
+      void stage.offsetWidth; // restart the animation
+      stage.classList.add('is-turning');
+      clearTimeout(turnTimer);
+      turnTimer = setTimeout(() => stage.classList.remove('is-turning'), 1800);
+    }
+  }
   const go = (dir) => { setActive(active + dir); userActed(); };
 
   mount.querySelector('.cf-prev').addEventListener('click', () => go(-1));
@@ -438,4 +453,21 @@
   }
 
   render();
+
+  // entrance: the videos fade in (soft blur -> sharp, centre first, then outward)
+  // the first time the section scrolls into view
+  if(reduceMotion || !('IntersectionObserver' in window)){
+    // nothing to do: shown immediately
+  } else {
+    mount.classList.add('cf-pending');
+    cards.forEach((card, i) => card.style.setProperty('--k', String(Math.min(2, Math.abs(offsetOf(i))))));
+    const entrance = new IntersectionObserver((entries) => {
+      if(!entries[0].isIntersecting) return;
+      entrance.disconnect();
+      mount.classList.remove('cf-pending');
+      mount.classList.add('cf-in');
+      setTimeout(() => mount.classList.remove('cf-in'), 3200);
+    }, { threshold: 0.2 });
+    entrance.observe(mount);
+  }
 })();

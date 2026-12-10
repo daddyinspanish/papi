@@ -4548,3 +4548,46 @@ html.has-step-focus .process-timeline-card.is-active{
     transform:translateY(calc(var(--f) * -10px)) scale(calc(1 + var(--f) * .06));
   }
 }
+
+
+/* ===================================================================
+   VIDEO CAROUSEL MOTION — per direct request: the videos jumped from one slot
+   to the next with no blur, and appeared abruptly. Now: a slower glide (1.6s on
+   a symmetric ease), a motion blur on each video that peaks mid-turn and clears
+   as it settles (.is-turning, set by js/content-film.js on every rotation), a
+   stronger depth blur on the side videos, and a staggered fade-in (centre first,
+   then outward, out of a blur) the first time the section scrolls into view.
+   Later in the file than the base .cf-card rules on purpose, so these win.
+=================================================================== */
+.cf-card{
+  transition:transform 1.6s cubic-bezier(.4, 0, .2, 1), opacity 1.4s ease, filter 1.4s ease;
+}
+.cf-card::after{ transition:opacity 1.4s ease; }
+.cf-card[data-o="1"], .cf-card[data-o="-1"]{ --b:2.4px; }
+.cf-card[data-o="2"], .cf-card[data-o="-2"]{ --b:4.6px; }
+.cf-card img{ will-change:filter; }
+.cf-stage.is-turning .cf-card img{ animation:cfTurnBlur 1.6s cubic-bezier(.4, 0, .2, 1); }
+@keyframes cfTurnBlur{
+  0%{ filter:blur(0); }
+  40%{ filter:blur(7px); }
+  100%{ filter:blur(0); }
+}
+/* entrance: hidden until scrolled into view, then each video fades up out of a blur */
+.cf-carousel.cf-pending .cf-card{ opacity:0; filter:blur(16px); transition:none; }
+.cf-carousel.cf-pending .cf-controls,
+.cf-carousel.cf-pending .cf-dots,
+.cf-carousel.cf-pending .cf-hint{ opacity:0; }
+.cf-controls, .cf-dots, .cf-hint{ transition:opacity 1.2s ease .7s; }
+.cf-carousel.cf-in .cf-card{
+  animation:cfFadeIn 1.7s cubic-bezier(.22, 1, .36, 1) calc(var(--k, 0) * 220ms) backwards;
+}
+@keyframes cfFadeIn{
+  from{ opacity:0; filter:blur(16px); }
+  to{ opacity:var(--o); filter:blur(var(--b)); }
+}
+@media (prefers-reduced-motion:reduce){
+  .cf-card, .cf-card::after{ transition:none; }
+  .cf-stage.is-turning .cf-card img, .cf-carousel.cf-in .cf-card{ animation:none; }
+  .cf-carousel.cf-pending .cf-card, .cf-carousel.cf-pending .cf-controls,
+  .cf-carousel.cf-pending .cf-dots, .cf-carousel.cf-pending .cf-hint{ opacity:1; filter:none; }
+}
