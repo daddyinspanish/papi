@@ -105,7 +105,7 @@
     // height of the rolling terrain itself, as a fraction of canvas
     // height — separate from amplitudeFrac above, which now only drives
     // the cursor-ball bump and the faint ambient ripple
-    terrainFrac: 0.27,
+    terrainFrac: 0.21,
     lineWidth: 1,
     // alpha fades from near (bold, legible) to far (faint, atmospheric)
     alphaNear: 0.5,
@@ -272,7 +272,7 @@
   // path in the render loop below, continuously, rather than waiting on
   // touch input that may never come.
   const isMobileDevice = window.innerWidth < CONFIG.mobileWidth;
-  const TIME_SCALE = isMobileDevice ? 0.58 : 0.78;
+  const TIME_SCALE = isMobileDevice ? 0.34 : 0.45;
   const heroSection = canvas.closest('.process-hero');
   if(!prefersReducedMotion && heroSection && !isMobileDevice){
     const updatePointer = (clientX, clientY) => {
@@ -382,8 +382,8 @@
     // flowing swell: long waves travelling toward the viewer, the same
     // direction ribbons run in the reference
     const ripple = (
-      Math.sin(nx * 2.4 + nz * 3.4 - t * 1.05) * 0.5 +
-      Math.sin(nx * 1.1 - nz * 4.6 - t * 0.8) * 0.4
+      Math.sin(nx * 2.4 + nz * 3.4 - t * 1.05) * 0.4 +
+      Math.sin(nx * 1.1 - nz * 4.6 - t * 0.8) * 0.3
     ) * zTaper * 0.34;
     // concentric rings spreading from the ball, fading with distance
     const d2 = dx * dx + dz * dz * 2.56;
@@ -406,7 +406,7 @@
   let bu = -0.35, bz = 0.5, bvu = 0, bvz = 0;
   let nextNudgeAt = 1.2;
   const BALL_R = 0.014;           // radius in world height units, as a fraction of canvas height
-  const BALL_GRAVITY = 7.5, BALL_DRAG = 1.3, BALL_VMAX = 1.3;
+  const BALL_GRAVITY = 4, BALL_DRAG = 1.7, BALL_VMAX = 0.5;
   const BALL_U = 0.86, BALL_Z0 = 0.17, BALL_Z1 = 0.7;
   const ballDraw = { on: false, x: 0, y: 0, ys: 0, r: 0, strip: 1 };
   function stepBall(dt, ts, t){
@@ -419,15 +419,15 @@
     // the grid's own slow flow also carries it: a drifting current, so the ball
     // travels across the whole landscape (out to the sides, up and down the
     // depth) instead of settling in the valley that runs down the middle
-    au += 1.7 * Math.sin(t * 0.33 + 0.8) + 0.8 * Math.sin(t * 0.81);
-    az += 1.1 * Math.sin(t * 0.26 + 2.1) + 0.5 * Math.sin(t * 0.67 + 1);
+    au += 0.8 * Math.sin(t * 0.22 + 0.8) + 0.35 * Math.sin(t * 0.51);
+    az += 0.5 * Math.sin(t * 0.18 + 2.1) + 0.25 * Math.sin(t * 0.41 + 1);
     // soft walls keep it on screen
     if(bu > BALL_U) au -= (bu - BALL_U) * 45; else if(bu < -BALL_U) au -= (bu + BALL_U) * 45;
     if(bz > BALL_Z1) az -= (bz - BALL_Z1) * 90; else if(bz < BALL_Z0) az -= (bz - BALL_Z0) * 90;
     if(t >= nextNudgeAt){
       const ang = Math.random() * 6.283;
-      bvu += Math.cos(ang) * 0.28; bvz += Math.sin(ang) * 0.2;
-      nextNudgeAt = t + 2.5 + Math.random() * 2.5;
+      bvu += Math.cos(ang) * 0.1; bvz += Math.sin(ang) * 0.07;
+      nextNudgeAt = t + 3.5 + Math.random() * 3;
     }
     const damp = Math.exp(-BALL_DRAG * dt);
     bvu = (bvu + au * dt) * damp;
@@ -788,7 +788,7 @@
         targetX = smoothPX;
         targetZ = Math.max(0.12, Math.min(0.85, smoothPZ));
       } else {
-        const sp = isMobileDevice ? 0.55 : 0.7;
+        const sp = isMobileDevice ? 0.4 : 0.5;
         targetX = 0.8 * Math.sin(t * 0.37 * sp + 1.3) + 0.18 * Math.sin(t * 0.91 * sp);
         targetZ = 0.48 + 0.27 * Math.sin(t * 0.29 * sp + 0.4) + 0.07 * Math.sin(t * 0.77 * sp + 2);
         smoothPX = targetX; smoothPZ = targetZ;

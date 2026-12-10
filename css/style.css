@@ -3118,31 +3118,39 @@ html[data-theme="dark"] .hero-title-em{ --em-gold-a:#e2b13f; --em-gold-b:#ffe49a
 .process-hero-sub.is-typed-done .hero-hl:nth-of-type(3){ transition-delay:.6s; }
 @media (prefers-reduced-motion: reduce){ .hero-hl{ transition:none; } }
 
-/* hero subtitle typewriter (js/hero-subtitle-type.js): letters not yet typed are
-   transparent (they still take up space, so nothing reflows), and the caret is
-   zero-width with a drawn bar so it never shifts the text */
-.process-hero-sub.is-typing .hero-sub-char:not(.is-typed){ opacity:0; }
-.hero-sub-caret{
-  display:inline-block;
-  position:relative;
-  width:0;
-  height:1em;
-  vertical-align:baseline;
-}
-.hero-sub-caret::after{
+/* hero sequence (js/hero-subtitle-reveal.js): subtitle words rise out of a motion blur
+   over a soft paper halo that quiets the grid behind them, then the button appears */
+.process-hero-sub{ position:relative; isolation:isolate; }
+.process-hero-sub::before{
   content:'';
   position:absolute;
-  left:1px;
-  top:.14em;
-  width:2px;
-  height:1.05em;
-  border-radius:1px;
-  background:var(--gold-deep);
-  animation:heroSubCaretBlink 1s steps(1) infinite;
-  transition:opacity .6s ease;
+  inset:-1.1em -1.8em;
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(ellipse closest-side, color-mix(in srgb, var(--paper) 92%, transparent) 0%, color-mix(in srgb, var(--paper) 78%, transparent) 55%, transparent 100%);
+  opacity:1;
+  transition:opacity 1s ease;
 }
-.hero-sub-caret.is-done::after{ opacity:0; animation:none; }
-@keyframes heroSubCaretBlink{ 0%,49%{ opacity:1; } 50%,100%{ opacity:0; } }
+.process-hero-sub.is-pending::before{ opacity:0; }
+.process-hero-sub.is-pending .hero-sub-word{ opacity:0; }
+.process-hero-sub.is-revealing .hero-sub-word{
+  animation:heroSubWordIn .95s cubic-bezier(.16, 1, .3, 1) calc(var(--wi, 0) * 46ms) backwards;
+}
+@keyframes heroSubWordIn{
+  from{ opacity:0; transform:translateY(1.1em) scaleY(1.18); filter:blur(7px); }
+  60%{ opacity:1; }
+  to{ opacity:1; transform:none; filter:blur(0); }
+}
+.process-hero-cta.is-pending{ opacity:0; pointer-events:none; }
+.process-hero-cta.is-in{ animation:heroCtaIn 1s cubic-bezier(.16, 1, .3, 1) backwards; }
+@keyframes heroCtaIn{
+  from{ opacity:0; transform:translateY(18px) scale(.94); filter:blur(6px); }
+  to{ opacity:1; transform:none; filter:blur(0); }
+}
+@media (prefers-reduced-motion: reduce){
+  .process-hero-sub.is-revealing .hero-sub-word, .process-hero-cta.is-in{ animation:none; }
+}
+
 
 /* per direct request, "I want the cursor to have an effect on the title
    letters and subtitles letters too" — js/hero-letter-fx.js drives

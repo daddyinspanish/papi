@@ -28,6 +28,8 @@
   function run(){
     title.classList.remove('intro-pending');
     title.classList.add('intro-run');
+    // the last word lands at: stagger * (n-1) + its own 1.05s rise; tell the subtitle
+    setTimeout(() => document.dispatchEvent(new CustomEvent('papi:titleintro-done')), (words.length - 1) * 95 + 1050);
     setTimeout(() => title.classList.remove('intro-run'), 3200);
   }
   if(hero.classList.contains('is-visible')){ setTimeout(run, 120); }
