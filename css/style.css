@@ -4464,42 +4464,44 @@ body.has-cta-bar .newsletter-popup{ bottom:calc(1.25rem + 64px); }
 
 
 /* ===================================================================
-   STEP MOTION — per direct request: the steps reveal ONE BY ONE. Only the
-   step whose turn it is (.is-active, toggled by js/content-strategy.js and
-   js/process-hero.js from the scroll position) is sharp and lifted; every
-   other step sits blurred and dimmed, and as you scroll the next one comes
-   into focus out of its blur while the previous one blurs away. Everything
-   moves on one long, symmetric ease (no spring overshoot). Later in the file
-   than the base rules on purpose, so these win.
+   STEP MOTION — per direct request: steps reveal ONE BY ONE and the hand-off
+   must be smooth ("blur off to go to another step", not disappear/appear).
+   Every step is ALWAYS present as a soft, blurred ghost — there is no invisible
+   state and no slide-in, so nothing ever pops into existence. Only the current
+   step (.is-active, toggled from scroll by js/content-strategy.js and
+   js/process-hero.js) is sharp and lifted. When the turn passes, the old step
+   blurs away while the next one comes into focus, both on the same slow,
+   symmetric ease so it reads as one cross-dissolve. Later in the file than the
+   base rules on purpose, so these win.
 =================================================================== */
+.cs-step,
+.cs-step:nth-child(even),
+.process-timeline-step[data-reveal]{
+  opacity:1;
+  transform:none;
+  filter:none;
+  transition:none;
+}
 .cs-card,
 .cs-card.is-active,
 .process-timeline-card,
 .process-timeline-card.is-active{
+  will-change:filter, opacity, transform;
   transition:
-    transform 1.2s cubic-bezier(.22, 1, .36, 1),
-    border-color .9s ease,
-    box-shadow 1.2s cubic-bezier(.22, 1, .36, 1),
-    filter 1.1s cubic-bezier(.22, 1, .36, 1),
-    opacity 1.1s ease;
+    transform 1.5s cubic-bezier(.45, .05, .2, 1),
+    filter 1.5s cubic-bezier(.45, .05, .2, 1),
+    opacity 1.5s cubic-bezier(.45, .05, .2, 1),
+    border-color 1.2s ease,
+    box-shadow 1.5s cubic-bezier(.45, .05, .2, 1);
 }
 .cs-card, .process-timeline-card{
-  filter:blur(6px);
-  opacity:.5;
+  filter:blur(9px);
+  opacity:.4;
 }
 .cs-card.is-active, .process-timeline-card.is-active{
-  filter:none;
+  filter:blur(0);
   opacity:1;
 }
-/* entrance: slower slide-in (the blur now belongs to the focus state above) */
-.cs-step{
-  transition:opacity 1.3s ease-out, transform 1.6s cubic-bezier(.16, 1, .3, 1);
-}
-.process-timeline-step[data-reveal]{
-  transform:translateY(46px) scale(.97);
-  transition:opacity 1.3s ease-out, transform 1.6s cubic-bezier(.16, 1, .3, 1);
-}
-.process-timeline-step[data-reveal].is-revealed{ transform:none; }
 /* the numbers: a softer, longer pop */
 .cs-num, .process-timeline-number{
   transition:background .9s var(--ease-out), border-color .9s var(--ease-out), color .9s var(--ease-out), box-shadow .9s var(--ease-out);
@@ -4515,7 +4517,6 @@ body.has-cta-bar .newsletter-popup{ bottom:calc(1.25rem + 64px); }
 }
 @media (prefers-reduced-motion: reduce){
   .cs-card, .process-timeline-card{ filter:none; opacity:1; }
-  .cs-step, .process-timeline-step[data-reveal]{ transition:none; }
-  .cs-card, .cs-card.is-active, .process-timeline-card, .process-timeline-card.is-active{ transition:none; }
+  .cs-card, .cs-card.is-active, .process-timeline-card, .process-timeline-card.is-active{ transition:none; will-change:auto; }
   .cs-num.is-active, .process-timeline-number.is-active{ animation:none; }
 }
