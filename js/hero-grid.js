@@ -132,8 +132,8 @@
   // canvas can never disagree with the page. Keep these in sync with
   // --paper / --line-rgb in css/style.css.
   const PALETTES = {
-    light: { paper: '#f8f6f2', line: '4,120,87', alpha: 1 },
-    dark:  { paper: '#0a110f', line: '52,211,153', alpha: 0.8 },
+    light: { paper: '#f8f6f2', line: '24,22,20', alpha: 0.85 },
+    dark:  { paper: '#0a110f', line: '236,238,236', alpha: 0.5 },
   };
   let themeSeen = '';
   function readTheme(){

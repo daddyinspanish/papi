@@ -3052,7 +3052,7 @@ body, a{ cursor:none; }
    removed per direct request). Three unbreakable units so it wraps at the
    gaps between them, never mid-phrase: "Building Websites and" and
    "Premium Content" (brand color), then "for Businesses." (ink). */
-.hero-title-lead{ color:var(--gold-deep); }
+.hero-title-lead{ color:var(--ink-text); }
 .hero-title-unit{ display:inline-block; white-space:nowrap; }
 .hero-title-rest{ display:inline-block; white-space:nowrap; }
 
@@ -3106,8 +3106,8 @@ html[data-theme="dark"] .hero-title-em{ --em-gold-a:#e2b13f; --em-gold-b:#ffe49a
    soft marker underline that draws in left-to-right once the typing finishes
    (.is-typed-done, set by js/hero-subtitle-type.js), one phrase after another */
 .hero-hl{
-  background:linear-gradient(rgba(var(--brand-rgb), .26), rgba(var(--brand-rgb), .26)) no-repeat 0 92% / 0% .34em;
-  color:var(--gold-deep);
+  background:linear-gradient(rgba(214, 160, 28, .5), rgba(214, 160, 28, .5)) no-repeat 0 92% / 0% .34em;
+  color:var(--ink-text);
   font-weight:600;
   -webkit-box-decoration-break:clone;
   box-decoration-break:clone;
