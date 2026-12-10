@@ -4520,3 +4520,31 @@ body.has-cta-bar .newsletter-popup{ bottom:calc(1.25rem + 64px); }
   .cs-card, .cs-card.is-active, .process-timeline-card, .process-timeline-card.is-active{ transition:none; will-change:auto; }
   .cs-num.is-active, .process-timeline-number.is-active{ animation:none; }
 }
+
+
+/* ===================================================================
+   STEP FOCUS (continuous) — --f (0..1) is set per card by js/step-focus.js from
+   the scroll position, so blur, brightness and lift change smoothly with
+   scrolling instead of switching at a threshold. Only active when the script
+   is running (html.has-step-focus); otherwise the earlier rules apply.
+=================================================================== */
+html.has-step-focus .cs-card,
+html.has-step-focus .cs-card.is-active,
+html.has-step-focus .process-timeline-card,
+html.has-step-focus .process-timeline-card.is-active{
+  --f:1;
+  filter:blur(calc((1 - var(--f)) * 11px));
+  opacity:calc(.32 + var(--f) * .68);
+  transform:translateY(calc(var(--f) * -16px)) scale(calc(1 + var(--f) * .1));
+  /* position comes from the scroll-driven value (already smoothed in JS), so no
+     CSS transition on these three — only the border and shadow ease */
+  transition:border-color 1.2s ease, box-shadow 1.5s ease;
+}
+@media (max-width:640px){
+  html.has-step-focus .cs-card,
+  html.has-step-focus .cs-card.is-active,
+  html.has-step-focus .process-timeline-card,
+  html.has-step-focus .process-timeline-card.is-active{
+    transform:translateY(calc(var(--f) * -10px)) scale(calc(1 + var(--f) * .06));
+  }
+}

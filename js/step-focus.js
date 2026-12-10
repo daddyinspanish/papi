@@ -1,0 +1,85 @@
+/* ===================================================================
+   Papi — continuous step focus (both step lists)
+   Per direct request: the steps "looked like they were jumping" from one to
+   the next. Focus used to flip on/off at a scroll threshold; now every card has
+   a focus value --f (0..1) that follows the scroll position continuously:
+   1 when the card sits on the reading line, falling to 0 (fully blurred and
+   dimmed) about one card-spacing away. Scrolling from step 1 to step 2 therefore
+   blurs step 1 out while step 2 sharpens, in proportion to how far you've
+   scrolled. A slow smoothing step (time constant ~.45s) then glides the value
+   toward its target, so even a fast flick is a soft cross-dissolve and never a cut.
+   The CSS (end of css/style.css) turns --f into blur, brightness and lift.
+   Reduced motion: --f stays 1 (everything sharp).
+=================================================================== */
+(function(){
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const GROUPS = [
+    { root: '#csTimeline', card: '.cs-card', step: '.cs-step' },
+    { root: '.process-timeline', card: '.process-timeline-card', step: '.process-timeline-step' }
+  ];
+  const TAU = 0.45; // seconds: smoothing time constant
+  let items = [];   // { card, step, cur, target }
+  let spacing = 300;
+  let raf = 0, last = 0;
+
+  function collect(){
+    items = [];
+    GROUPS.forEach((g) => {
+      const root = document.querySelector(g.root);
+      if(!root) return;
+      root.querySelectorAll(g.card).forEach((card) => {
+        const step = card.closest(g.step) || card;
+        items.push({ card, step, cur: null, target: 0, group: root });
+      });
+    });
+  }
+  const smooth = (x) => x * x * (3 - 2 * x);
+
+  function measure(){
+    if(!items.length) collect();
+    const refY = window.innerHeight * 0.55;
+    // per group: spacing between consecutive step centers = the width of one hand-off
+    const byGroup = new Map();
+    items.forEach((it) => {
+      const r = it.step.getBoundingClientRect();
+      it.cy = r.top + r.height / 2;
+      (byGroup.get(it.group) || byGroup.set(it.group, []).get(it.group)).push(it);
+    });
+    byGroup.forEach((list) => {
+      let sp = 0;
+      for(let i = 1; i < list.length; i++) sp += list[i].cy - list[i - 1].cy;
+      sp = list.length > 1 ? sp / (list.length - 1) : 300;
+      sp = Math.max(160, Math.abs(sp));
+      list.forEach((it) => {
+        const d = Math.abs(it.cy - refY) / (sp * 0.95);
+        it.target = smooth(Math.max(0, 1 - d));
+      });
+    });
+  }
+
+  function tick(now){
+    raf = 0;
+    const dt = Math.min(0.1, (now - last) / 1000 || 0.016);
+    last = now;
+    measure();
+    const k = 1 - Math.exp(-dt / TAU);
+    let moving = false;
+    items.forEach((it) => {
+      if(it.cur === null) it.cur = it.target; // first frame: no animation from nowhere
+      it.cur += (it.target - it.cur) * k;
+      if(Math.abs(it.target - it.cur) > 0.002) moving = true; else it.cur = it.target;
+      it.card.style.setProperty('--f', it.cur.toFixed(3));
+    });
+    if(moving) raf = requestAnimationFrame(tick);
+  }
+  function kick(){
+    if(raf) return;
+    last = performance.now();
+    raf = requestAnimationFrame(tick);
+  }
+  window.addEventListener('scroll', kick, { passive: true });
+  window.addEventListener('resize', kick);
+  window.addEventListener('load', () => { collect(); kick(); });
+  document.documentElement.classList.add('has-step-focus');
+  collect(); kick();
+})();
