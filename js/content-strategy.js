@@ -66,7 +66,10 @@
       num.classList.toggle('is-active', lit);
       if(lit) current = i;
     });
-    cards.forEach((card, i) => card.classList.toggle('is-active', i === current));
+    // one step in focus at a time: step 1 as soon as the list is on screen, then
+    // each next one as its number lights (the others stay blurred, see css)
+    const focus = current >= 0 ? current : (rect.top < window.innerHeight * 0.85 ? 0 : -1);
+    cards.forEach((card, i) => card.classList.toggle('is-active', i === focus));
 
     // the connected-dot sphere behind the steps (js/strategy-ball.js): it forms
     // as the line fills (finished just before the last number). It stays

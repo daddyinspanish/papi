@@ -4458,12 +4458,13 @@ body.has-cta-bar .newsletter-popup{ bottom:calc(1.25rem + 64px); }
 
 
 /* ===================================================================
-   STEP MOTION — per direct request: the steps popped up and came back down
-   too fast. Cards now travel on one long, symmetric ease (no spring
-   overshoot) in both directions, with a brief motion blur that peaks while
-   they move fastest (.is-moving, from js/step-motion.js). Steps slide in
-   more slowly out of a blur, and the numbers pop with a softer, longer glow.
-   Later in the file than the base rules on purpose, so these win.
+   STEP MOTION — per direct request: the steps reveal ONE BY ONE. Only the
+   step whose turn it is (.is-active, toggled by js/content-strategy.js and
+   js/process-hero.js from the scroll position) is sharp and lifted; every
+   other step sits blurred and dimmed, and as you scroll the next one comes
+   into focus out of its blur while the previous one blurs away. Everything
+   moves on one long, symmetric ease (no spring overshoot). Later in the file
+   than the base rules on purpose, so these win.
 =================================================================== */
 .cs-card,
 .cs-card.is-active,
@@ -4472,30 +4473,27 @@ body.has-cta-bar .newsletter-popup{ bottom:calc(1.25rem + 64px); }
   transition:
     transform 1.2s cubic-bezier(.22, 1, .36, 1),
     border-color .9s ease,
-    box-shadow 1.2s cubic-bezier(.22, 1, .36, 1);
+    box-shadow 1.2s cubic-bezier(.22, 1, .36, 1),
+    filter 1.1s cubic-bezier(.22, 1, .36, 1),
+    opacity 1.1s ease;
 }
-.cs-card.is-moving,
-.process-timeline-card.is-moving{
-  animation:stepMotionBlur 1.2s cubic-bezier(.4, 0, .2, 1);
+.cs-card, .process-timeline-card{
+  filter:blur(6px);
+  opacity:.5;
 }
-@keyframes stepMotionBlur{
-  0%{ filter:blur(0); }
-  24%{ filter:blur(3.4px); }
-  64%{ filter:blur(1.2px); }
-  100%{ filter:blur(0); }
+.cs-card.is-active, .process-timeline-card.is-active{
+  filter:none;
+  opacity:1;
 }
-/* entrance: slower, easing out of a blur */
+/* entrance: slower slide-in (the blur now belongs to the focus state above) */
 .cs-step{
-  filter:blur(10px);
-  transition:opacity 1.3s ease-out, transform 1.6s cubic-bezier(.16, 1, .3, 1), filter 1.3s ease-out;
+  transition:opacity 1.3s ease-out, transform 1.6s cubic-bezier(.16, 1, .3, 1);
 }
-.cs-step.is-in{ filter:none; }
 .process-timeline-step[data-reveal]{
   transform:translateY(46px) scale(.97);
-  filter:blur(10px);
-  transition:opacity 1.3s ease-out, transform 1.6s cubic-bezier(.16, 1, .3, 1), filter 1.3s ease-out;
+  transition:opacity 1.3s ease-out, transform 1.6s cubic-bezier(.16, 1, .3, 1);
 }
-.process-timeline-step[data-reveal].is-revealed{ transform:none; filter:none; }
+.process-timeline-step[data-reveal].is-revealed{ transform:none; }
 /* the numbers: a softer, longer pop */
 .cs-num, .process-timeline-number{
   transition:background .9s var(--ease-out), border-color .9s var(--ease-out), color .9s var(--ease-out), box-shadow .9s var(--ease-out);
@@ -4510,8 +4508,8 @@ body.has-cta-bar .newsletter-popup{ bottom:calc(1.25rem + 64px); }
   100%{ transform:scale(1); }
 }
 @media (prefers-reduced-motion: reduce){
-  .cs-step, .process-timeline-step[data-reveal]{ filter:none; transition:none; }
+  .cs-card, .process-timeline-card{ filter:none; opacity:1; }
+  .cs-step, .process-timeline-step[data-reveal]{ transition:none; }
   .cs-card, .cs-card.is-active, .process-timeline-card, .process-timeline-card.is-active{ transition:none; }
-  .cs-card.is-moving, .process-timeline-card.is-moving,
   .cs-num.is-active, .process-timeline-number.is-active{ animation:none; }
 }

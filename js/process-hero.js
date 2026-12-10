@@ -203,8 +203,11 @@
         num.classList.toggle('is-active', isActive);
         if(isActive) currentStep = i;
       });
+      // one step in focus at a time: step 1 as soon as the list is on screen, then
+      // each next one as its number lights (the others stay blurred, see css)
+      const focusStep = currentStep >= 0 ? currentStep : (rect.top < window.innerHeight * 0.85 ? 0 : -1);
       cardEls.forEach((card, i)=>{
-        if(card) card.classList.toggle('is-active', i === currentStep);
+        if(card) card.classList.toggle('is-active', i === focusStep);
       });
 
       // "try to scroll" past step 4 = the whole timeline has scrolled
