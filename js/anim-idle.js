@@ -42,7 +42,7 @@
   if(!('IntersectionObserver' in window)) return;
 
   const GROUPS = [
-    { root: '#hero', extra: ['.process-room-grain', '.process-hero-copy', '.process-hero-title', '.process-hero-cta'] },
+    { root: '#hero', extra: ['.process-room-grain', '.process-hero-copy', '.process-hero-title', '.process-hero-cta', '.hero-title-em'] },
     { root: '#liveDemoSection', extra: ['.process-arrival-flame'] },
     { root: '#testimonialsSection', extra: ['.testimonials-hint-icon'] },
     { root: '#faqSection', extra: [] },
