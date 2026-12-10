@@ -4394,3 +4394,64 @@ body.has-cta-bar .newsletter-popup{ bottom:calc(1.25rem + 64px); }
 @media (prefers-reduced-motion: reduce){
   .sticky-cta, .sticky-cta.is-visible{ transition:none; }
 }
+
+
+/* ===================================================================
+   SECTION TITLE ENTRANCES (js/section-titles.js)
+   Words rise out of a clipped mask, easing out of a soft blur and a slight
+   tilt; eyebrows fade up with thin gold rules drawing out beside them.
+   Hidden only while .st-pending; `backwards` fill means nothing is left
+   applied once an entrance has finished.
+=================================================================== */
+.st-title .st-word{
+  display:inline-block;
+  overflow:hidden;
+  vertical-align:top;
+  /* room for descenders and italic overhang inside the mask, cancelled by the
+     negative margins so line breaks and spacing are unchanged */
+  padding:.1em .08em .2em;
+  margin:-.1em -.08em -.2em;
+}
+.st-title .st-in{ display:inline-block; transform-origin:0 100%; }
+.st-title.st-pending .st-in{ opacity:0; }
+.st-title.st-run .st-in{
+  animation:stRise 1.2s cubic-bezier(.16, 1, .3, 1) calc(.16s + var(--i, 0) * 75ms) backwards;
+}
+@keyframes stRise{
+  from{ opacity:0; transform:translateY(112%) rotate(4deg); filter:blur(7px); }
+  55%{ opacity:1; }
+  to{ opacity:1; transform:none; filter:blur(0); }
+}
+.st-eyebrow.st-pending{ opacity:0; }
+.st-eyebrow.st-run{ animation:stEyebrow .9s cubic-bezier(.16, 1, .3, 1) backwards; }
+@keyframes stEyebrow{
+  from{ opacity:0; transform:translateY(10px); }
+  to{ opacity:1; transform:none; }
+}
+/* thin gold rules that draw out beside the label */
+.st-eyebrow::before,
+.st-eyebrow.st-center::after{
+  content:'';
+  display:inline-block;
+  vertical-align:middle;
+  width:2.2rem;
+  height:1px;
+  margin-right:.9rem;
+  background:linear-gradient(90deg, rgba(var(--brand-rgb), 0), rgba(var(--brand-rgb), .9));
+  transform-origin:100% 50%;
+}
+.st-eyebrow.st-center::after{
+  margin-right:0;
+  margin-left:.9rem;
+  background:linear-gradient(270deg, rgba(var(--brand-rgb), 0), rgba(var(--brand-rgb), .9));
+  transform-origin:0 50%;
+}
+.st-eyebrow.st-run::before,
+.st-eyebrow.st-run.st-center::after{ animation:stRule 1.1s cubic-bezier(.16, 1, .3, 1) .12s backwards; }
+@keyframes stRule{
+  from{ transform:scaleX(0); }
+  to{ transform:scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce){
+  .st-title.st-run .st-in, .st-eyebrow.st-run, .st-eyebrow.st-run::before, .st-eyebrow.st-run.st-center::after{ animation:none; }
+}
