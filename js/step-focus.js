@@ -3,8 +3,9 @@
    Per direct request: the steps "looked like they were jumping" from one to
    the next. Focus used to flip on/off at a scroll threshold; now every card has
    a focus value --f (0..1) that follows the scroll position continuously:
-   1 when the card sits on the reading line, falling to 0 (fully blurred and
-   dimmed) about one card-spacing away. Scrolling from step 1 to step 2 therefore
+   1 while the card is near the reading line (a wide sharp plateau, so a step you
+   stop on is always readable), falling to 0 (fully blurred and dimmed) one
+   card-spacing away. Scrolling from step 1 to step 2 therefore
    blurs step 1 out while step 2 sharpens, in proportion to how far you've
    scrolled. A slow smoothing step (time constant ~.45s) then glides the value
    toward its target, so even a fast flick is a soft cross-dissolve and never a cut.
@@ -50,9 +51,18 @@
       for(let i = 1; i < list.length; i++) sp += list[i].cy - list[i - 1].cy;
       sp = list.length > 1 ? sp / (list.length - 1) : 300;
       sp = Math.max(160, Math.abs(sp));
+      const lastIt = list[list.length - 1];
       list.forEach((it) => {
-        const d = Math.abs(it.cy - refY) / (sp * 0.95);
-        it.target = smooth(Math.max(0, 1 - d));
+        // distance from the reading line in card-spacings. Fully sharp inside a
+        // plateau (so slow scrolling and resting positions always leave a readable
+        // step), then ramping to fully blurred one spacing away: the blur only
+        // happens in the hand-off between two steps.
+        let d = Math.abs(it.cy - refY) / sp;
+        // the last step has no next step to hand over to: it stays sharp until it
+        // has actually scrolled off the top, instead of blurring while still readable
+        if(it === lastIt && it.cy < refY && it.cy + it.step.offsetHeight / 2 > window.innerHeight * 0.15) d = 0;
+        const PLATEAU = 0.34;
+        it.target = smooth(Math.max(0, Math.min(1, (1 - d) / (1 - PLATEAU))));
       });
     });
   }
