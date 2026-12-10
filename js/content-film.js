@@ -54,13 +54,6 @@
       description: 'A before-and-after patient transformation filmed for 4M Dental Implant Center.',
     },
     {
-      title: 'Dr. Kamran Pakdamanian',
-      src: 'videos/content/dr-kamran.mp4?v=1',
-      poster: 'img/content/dr-kamran.webp?v=2',
-      ratio: '9 / 16',
-      description: 'A cinematic video of Dr. Kamran Pakdamanian at work.',
-    },
-    {
       title: 'Andy Choi, Multi Family Investor',
       src: 'videos/content/andy-choi.mp4?v=1',
       poster: 'img/content/andy-choi.webp?v=2',
@@ -80,6 +73,27 @@
       poster: 'img/content/black-health-connect.webp?v=2',
       ratio: '9 / 16',
       description: 'A video for Black Health Connect.',
+    },
+    {
+      title: 'Team Work',
+      src: 'videos/content/team-work.mp4?v=1',
+      poster: 'img/content/team-work.webp?v=1',
+      ratio: '9 / 16',
+      description: 'A look at the team at work.',
+    },
+    {
+      title: 'Patient Transformation',
+      src: 'videos/content/patient-transformation.mp4?v=1',
+      poster: 'img/content/patient-transformation.webp?v=1',
+      ratio: '9 / 16',
+      description: 'A before-and-after patient transformation.',
+    },
+    {
+      title: 'Cool Transition',
+      src: 'videos/content/cool-transition.mp4?v=1',
+      poster: 'img/content/cool-transition.webp?v=1',
+      ratio: '9 / 16',
+      description: 'A cinematic transition video.',
     },
   ];
   const N = VIDEOS.length;
