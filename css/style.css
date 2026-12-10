@@ -4486,7 +4486,6 @@ body.has-cta-bar .newsletter-popup{ bottom:calc(1.25rem + 64px); }
 .cs-card.is-active,
 .process-timeline-card,
 .process-timeline-card.is-active{
-  will-change:filter, opacity, transform;
   transition:
     transform 1.5s cubic-bezier(.45, .05, .2, 1),
     filter 1.5s cubic-bezier(.45, .05, .2, 1),
@@ -4517,7 +4516,7 @@ body.has-cta-bar .newsletter-popup{ bottom:calc(1.25rem + 64px); }
 }
 @media (prefers-reduced-motion: reduce){
   .cs-card, .process-timeline-card{ filter:none; opacity:1; }
-  .cs-card, .cs-card.is-active, .process-timeline-card, .process-timeline-card.is-active{ transition:none; will-change:auto; }
+  .cs-card, .cs-card.is-active, .process-timeline-card, .process-timeline-card.is-active{ transition:none; }
   .cs-num.is-active, .process-timeline-number.is-active{ animation:none; }
 }
 
@@ -4565,7 +4564,6 @@ html.has-step-focus .process-timeline-card.is-active{
 .cf-card::after{ transition:opacity 1.4s ease; }
 .cf-card[data-o="1"], .cf-card[data-o="-1"]{ --b:2.4px; }
 .cf-card[data-o="2"], .cf-card[data-o="-2"]{ --b:4.6px; }
-.cf-card img{ will-change:filter; }
 .cf-stage.is-turning .cf-card img{ animation:cfTurnBlur 1.6s cubic-bezier(.4, 0, .2, 1); }
 @keyframes cfTurnBlur{
   0%{ filter:blur(0); }
@@ -4591,3 +4589,21 @@ html.has-step-focus .process-timeline-card.is-active{
   .cf-carousel.cf-pending .cf-card, .cf-carousel.cf-pending .cf-controls,
   .cf-carousel.cf-pending .cf-dots, .cf-carousel.cf-pending .cf-hint{ opacity:1; filter:none; }
 }
+
+
+/* ===================================================================
+   FAQ SCROLL MOTION — --q (0..1) per question is set by js/faq-motion.js from
+   its position on screen: low + blurred + faint at 0, in place + sharp at 1.
+   Default --q:1 so nothing is hidden if the script doesn't run.
+=================================================================== */
+html.has-faq-motion .faq-item{
+  --q:1;
+  opacity:calc(.12 + var(--q) * .88);
+  filter:blur(calc((1 - var(--q)) * 9px));
+  transform:translateY(calc((1 - var(--q)) * 46px));
+}
+
+/* fully focused steps carry no filter at all (see js/step-focus.js): text is then
+   re-rasterized crisp on iOS instead of staying on a blur(0) layer */
+html.has-step-focus .cs-card.is-sharp,
+html.has-step-focus .process-timeline-card.is-sharp{ filter:none; }

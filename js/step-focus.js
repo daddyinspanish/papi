@@ -38,7 +38,8 @@
 
   function measure(){
     if(!items.length) collect();
-    const refY = window.innerHeight * 0.55;
+    const vh = window.innerHeight;
+    const refY = vh * 0.55;
     // per group: spacing between consecutive step centers = the width of one hand-off
     const byGroup = new Map();
     items.forEach((it) => {
@@ -52,6 +53,7 @@
       sp = list.length > 1 ? sp / (list.length - 1) : 300;
       sp = Math.max(160, Math.abs(sp));
       const lastIt = list[list.length - 1];
+      let nearest = null, nearestD = Infinity;
       list.forEach((it) => {
         // distance from the reading line in card-spacings. Fully sharp inside a
         // plateau (so slow scrolling and resting positions always leave a readable
@@ -63,13 +65,19 @@
         if(it === lastIt && it.cy < refY && it.cy + it.step.offsetHeight / 2 > window.innerHeight * 0.15) d = 0;
         const PLATEAU = 0.34;
         it.target = smooth(Math.max(0, Math.min(1, (1 - d) / (1 - PLATEAU))));
+        const dy = Math.abs(it.cy - refY);
+        if(dy < nearestD && it.cy > vh * 0.08 && it.cy < vh * 0.95){ nearestD = dy; nearest = it; }
       });
+      // safety net (phones): whenever the list is on screen, the step nearest the
+      // reading line is always close to fully sharp, whatever the exact scroll
+      // position or viewport height, so there is never a moment with nothing readable
+      if(nearest) nearest.target = Math.max(nearest.target, 0.88);
     });
   }
 
   function tick(now){
     raf = 0;
-    const dt = Math.min(0.1, (now - last) / 1000 || 0.016);
+    const dt = Math.max(0.001, Math.min(0.1, (now - last) / 1000 || 0.016)); // rAF stamps can precede performance.now() on iOS
     last = now;
     measure();
     const k = 1 - Math.exp(-dt / TAU);
@@ -79,6 +87,8 @@
       it.cur += (it.target - it.cur) * k;
       if(Math.abs(it.target - it.cur) > 0.002) moving = true; else it.cur = it.target;
       it.card.style.setProperty('--f', it.cur.toFixed(3));
+      // fully focused: drop the blur filter entirely so iOS re-rasterizes the text crisp
+      it.card.classList.toggle('is-sharp', it.cur > 0.995);
     });
     if(moving) raf = requestAnimationFrame(tick);
   }
@@ -89,6 +99,21 @@
   }
   window.addEventListener('scroll', kick, { passive: true });
   window.addEventListener('resize', kick);
+  window.addEventListener('orientationchange', kick);
+  window.addEventListener('pageshow', kick);
+  window.addEventListener('touchend', kick, { passive: true });
+  window.addEventListener('touchcancel', kick, { passive: true });
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', kick);
+    window.visualViewport.addEventListener('scroll', kick);
+  }
+  // iOS can skip the last scroll event of a swipe: re-check shortly after any scroll
+  // has stopped, so a step can never be left half-blurred
+  let settleT = 0;
+  window.addEventListener('scroll', () => {
+    clearTimeout(settleT);
+    settleT = setTimeout(() => { kick(); setTimeout(kick, 500); }, 140);
+  }, { passive: true });
   window.addEventListener('load', () => { collect(); kick(); });
   document.documentElement.classList.add('has-step-focus');
   collect(); kick();

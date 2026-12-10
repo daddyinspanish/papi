@@ -533,15 +533,18 @@
     ctx.translate(x, ys);
     ctx.scale(1, 0.38);
     ctx.translate(-x, -ys);
-    // warm pool of light
-    const pool = ctx.createRadialGradient(x, ys, 0, x, ys, r * 3.4);
-    pool.addColorStop(0, dark ? 'rgba(255,214,110,.26)' : 'rgba(255,205,90,.22)');
-    pool.addColorStop(0.5, dark ? 'rgba(255,214,110,.09)' : 'rgba(255,205,90,.08)');
-    pool.addColorStop(1, 'rgba(255,205,90,0)');
-    ctx.fillStyle = pool;
-    ctx.beginPath();
-    ctx.arc(x, ys, r * 3.4, 0, Math.PI * 2);
-    ctx.fill();
+    // warm pool of light — light mode only. In dark mode the glow around the ball
+    // was removed per request; only the soft contact shadow below remains.
+    if(!dark){
+      const pool = ctx.createRadialGradient(x, ys, 0, x, ys, r * 3.4);
+      pool.addColorStop(0, dark ? 'rgba(255,214,110,.26)' : 'rgba(255,205,90,.22)');
+      pool.addColorStop(0.5, dark ? 'rgba(255,214,110,.09)' : 'rgba(255,205,90,.08)');
+      pool.addColorStop(1, 'rgba(255,205,90,0)');
+      ctx.fillStyle = pool;
+      ctx.beginPath();
+      ctx.arc(x, ys, r * 3.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
     // soft contact shadow: darkest right under the ball, feathered to nothing
     ctx.globalAlpha = a * (0.4 + 0.6 * e);
     const sr = r * (1.05 + 0.35 * e);
