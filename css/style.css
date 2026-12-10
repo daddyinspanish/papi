@@ -4607,3 +4607,27 @@ html.has-faq-motion .faq-item{
    re-rasterized crisp on iOS instead of staying on a blur(0) layer */
 html.has-step-focus .cs-card.is-sharp,
 html.has-step-focus .process-timeline-card.is-sharp{ filter:none; }
+
+/* ===================================================================
+   PHONES / TOUCH — blur only the TEXT inside each step, never the whole card.
+   Reported on iPhone: a magenta horizontal line flashed between steps. That is
+   an iOS rendering glitch on the edge of a very large filter region: filtering
+   the whole card also filters its big drop shadow, so the area to blur is far
+   bigger than the card and iOS leaves a strip of it unpainted. Here the card
+   box fades with opacity alone (no filter, so no oversized region) and the
+   blur is applied to its small text blocks. Desktop keeps the whole-card blur.
+=================================================================== */
+@media (hover:none), (max-width:820px){
+  html.has-step-focus .cs-card,
+  html.has-step-focus .cs-card.is-active,
+  html.has-step-focus .cs-card.is-sharp,
+  html.has-step-focus .process-timeline-card,
+  html.has-step-focus .process-timeline-card.is-active,
+  html.has-step-focus .process-timeline-card.is-sharp{ filter:none; }
+  html.has-step-focus .cs-card > *,
+  html.has-step-focus .process-timeline-card > *{
+    filter:blur(calc((1 - var(--f)) * 8px));
+  }
+  html.has-step-focus .cs-card.is-sharp > *,
+  html.has-step-focus .process-timeline-card.is-sharp > *{ filter:none; }
+}
