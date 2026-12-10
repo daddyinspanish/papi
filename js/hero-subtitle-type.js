@@ -19,7 +19,10 @@
   if(!sub || !hero) return;
   const chars = Array.from(sub.querySelectorAll('.hero-sub-char'));
   if(!chars.length) return;
-  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    sub.classList.add('is-typed-done'); // highlights show their underline straight away
+    return;
+  }
 
   sub.classList.add('is-typing'); // hides every letter (see css) — before the hero reveals, so no flash
 
@@ -27,7 +30,7 @@
   caret.className = 'hero-sub-caret';
   caret.setAttribute('aria-hidden', 'true');
 
-  const START_DELAY = 700;   // after the hero reveals, so the title lands first
+  const START_DELAY = 1900;  // after the hero reveals: the title's word-by-word entrance leads, the typing follows
   const BASE = 19;           // ms per letter (plus up to ~18ms of jitter)
   let i = 0;
 
@@ -39,6 +42,7 @@
     i++;
     if(i >= chars.length){
       sub.classList.remove('is-typing');  // nothing left to hide; drop the helper class
+      sub.classList.add('is-typed-done'); // the highlighted phrases now draw in their underline
       setTimeout(() => { caret.classList.add('is-done'); }, 1800);
       setTimeout(() => { caret.remove(); }, 2600);
       return;
