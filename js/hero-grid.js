@@ -678,6 +678,46 @@
     }
   }
 
+  // ===================================================================
+  // FOCUS PATCH — per direct request ("a blur in the background so it's a
+  // focused message"): behind the hero subtitle the grid is shown out of focus.
+  // The region of THIS canvas under the subtitle is copied through three
+  // successive half-size steps (a cheap, alias-free box-filter blur), laid on a
+  // paper-colored base in the small <canvas class="hero-sub-blur"> that sits
+  // behind the text, and scaled back up by the browser — soft, live, and a few
+  // hundred pixels of work per frame. CSS feathers its edges into the sharp grid.
+  // ===================================================================
+  const patch = document.querySelector('.hero-sub-blur');
+  const pctx = patch ? patch.getContext('2d') : null;
+  const mk = () => { const c = document.createElement('canvas'); return { c, x: c.getContext('2d') }; };
+  const stepA = mk(), stepB = mk();
+  function drawBlurPatch(){
+    if(!pctx) return;
+    const sub = patch.parentElement;
+    if(!sub || sub.classList.contains('is-pending')) return;
+    const cr = canvas.getBoundingClientRect();
+    const pr = patch.getBoundingClientRect();
+    if(!cr.width || !pr.width || !pr.height) return;
+    const k = canvas.width / cr.width; // device pixels per screen pixel (also follows any scale transform)
+    const sx = (pr.left - cr.left) * k, sy = (pr.top - cr.top) * k;
+    const sw = pr.width * k, sh = pr.height * k;
+    if(sw < 4 || sh < 4) return;
+    const aw = Math.max(2, Math.round(sw / 2)), ah = Math.max(2, Math.round(sh / 2));
+    const bw = Math.max(2, Math.round(aw / 2)), bh = Math.max(2, Math.round(ah / 2));
+    const pw = Math.max(2, Math.round(bw / 2)), ph = Math.max(2, Math.round(bh / 2));
+    if(stepA.c.width !== aw || stepA.c.height !== ah){ stepA.c.width = aw; stepA.c.height = ah; }
+    if(stepB.c.width !== bw || stepB.c.height !== bh){ stepB.c.width = bw; stepB.c.height = bh; }
+    if(patch.width !== pw || patch.height !== ph){ patch.width = pw; patch.height = ph; }
+    stepA.x.imageSmoothingEnabled = stepB.x.imageSmoothingEnabled = pctx.imageSmoothingEnabled = true;
+    stepA.x.clearRect(0, 0, aw, ah);
+    stepA.x.drawImage(canvas, sx, sy, sw, sh, 0, 0, aw, ah);
+    stepB.x.clearRect(0, 0, bw, bh);
+    stepB.x.drawImage(stepA.c, 0, 0, aw, ah, 0, 0, bw, bh);
+    pctx.fillStyle = PAPER;
+    pctx.fillRect(0, 0, pw, ph);
+    pctx.drawImage(stepB.c, 0, 0, bw, bh, 0, 0, pw, ph);
+  }
+
   function renderFrame(t){
     hasRendered = true;
     lastDrawT = t;
@@ -797,6 +837,8 @@
       flushSegs(stripBuckets);
       if(i === ballDraw.strip) drawBall();
     }
+
+    drawBlurPatch();
 
     if(!morphing) return;
 
