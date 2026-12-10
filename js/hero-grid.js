@@ -404,11 +404,26 @@
   // hide it exactly like they hide the grid lines behind them.
   // ===================================================================
   let bu = -0.35, bz = 0.5, bvu = 0, bvz = 0;
-  let nextNudgeAt = 1.2;
-  const BALL_R = 0.014;           // radius in world height units, as a fraction of canvas height
-  const BALL_GRAVITY = 4, BALL_DRAG = 1.7, BALL_VMAX = 0.5;
+  let nextNudgeAt = 2.5;
+  // forces are low-pass filtered and the on-screen position follows the physics
+  // position through a critically-smoothed chase, so the ball glides: no
+  // twitching when the terrain's slope flickers, no sudden changes of direction
+  let fU = 0, fZ = 0;
+  let bsu = bu, bsz = bz;        // smoothed position actually drawn
+  const BALL_R = 0.016;          // radius in world height units, as a fraction of canvas height
+  const BALL_GRAVITY = 3.4, BALL_DRAG = 2.0, BALL_VMAX = 0.34;
   const BALL_U = 0.86, BALL_Z0 = 0.17, BALL_Z1 = 0.7;
-  const ballDraw = { on: false, x: 0, y: 0, ys: 0, r: 0, strip: 1 };
+  const ballDraw = { on: false, x: 0, y: 0, ys: 0, r: 0, strip: 1, a: 0, e: 0 };
+  // the ball is part of the hero's own entrance: invisible until the title,
+  // subtitle and button have all arrived (js/hero-subtitle-reveal.js fires
+  // "papi:hero-sequence-done"), then it eases down onto the landscape. A timer
+  // starts it anyway if that event never comes; reduced motion shows it at once.
+  let introPending = false, introStart = -1, introDone = prefersReducedMotion;
+  document.addEventListener('papi:hero-sequence-done', () => { if(!introDone) introPending = true; }, { once: true });
+  setTimeout(() => { if(!introDone && introStart < 0) introPending = true; }, 11000);
+  // the dimple the ball presses into the grid (render only: the physics reads the
+  // terrain WITHOUT it, otherwise the ball would roll around inside its own hole)
+  let sinkDepth = 0, sinkInvU = 0, sinkInvZ = 0;
   function stepBall(dt, ts, t){
     const e = 0.035;
     const invH = H > 0 ? 1 / H : 0;
@@ -417,74 +432,151 @@
     let au = -BALL_GRAVITY * hu;
     let az = -BALL_GRAVITY * hz * 0.8;
     // the grid's own slow flow also carries it: a drifting current, so the ball
-    // travels across the whole landscape (out to the sides, up and down the
-    // depth) instead of settling in the valley that runs down the middle
-    au += 0.8 * Math.sin(t * 0.22 + 0.8) + 0.35 * Math.sin(t * 0.51);
-    az += 0.5 * Math.sin(t * 0.18 + 2.1) + 0.25 * Math.sin(t * 0.41 + 1);
+    // travels across the whole landscape instead of settling in the middle valley
+    au += 0.7 * Math.sin(t * 0.2 + 0.8) + 0.3 * Math.sin(t * 0.47);
+    az += 0.42 * Math.sin(t * 0.16 + 2.1) + 0.2 * Math.sin(t * 0.38 + 1);
     // soft walls keep it on screen
-    if(bu > BALL_U) au -= (bu - BALL_U) * 45; else if(bu < -BALL_U) au -= (bu + BALL_U) * 45;
-    if(bz > BALL_Z1) az -= (bz - BALL_Z1) * 90; else if(bz < BALL_Z0) az -= (bz - BALL_Z0) * 90;
+    if(bu > BALL_U) au -= (bu - BALL_U) * 30; else if(bu < -BALL_U) au -= (bu + BALL_U) * 30;
+    if(bz > BALL_Z1) az -= (bz - BALL_Z1) * 60; else if(bz < BALL_Z0) az -= (bz - BALL_Z0) * 60;
     if(t >= nextNudgeAt){
       const ang = Math.random() * 6.283;
-      bvu += Math.cos(ang) * 0.1; bvz += Math.sin(ang) * 0.07;
-      nextNudgeAt = t + 3.5 + Math.random() * 3;
+      bvu += Math.cos(ang) * 0.06; bvz += Math.sin(ang) * 0.04;
+      nextNudgeAt = t + 4 + Math.random() * 3;
     }
+    // filter the force (~0.45s) so it never changes abruptly
+    const kf = 1 - Math.exp(-dt / 0.45);
+    fU += (au - fU) * kf;
+    fZ += (az - fZ) * kf;
     const damp = Math.exp(-BALL_DRAG * dt);
-    bvu = (bvu + au * dt) * damp;
-    bvz = (bvz + az * dt) * damp;
+    bvu = (bvu + fU * dt) * damp;
+    bvz = (bvz + fZ * dt) * damp;
     const sp = Math.sqrt(bvu * bvu + bvz * bvz);
     if(sp > BALL_VMAX){ bvu *= BALL_VMAX / sp; bvz *= BALL_VMAX / sp; }
     bu += bvu * dt;
     bz += bvz * dt;
     // hard limits (with a little bounce) in case a hill carries it past the soft walls
-    if(bu > BALL_U + 0.06){ bu = BALL_U + 0.06; bvu = -Math.abs(bvu) * 0.5; }
-    else if(bu < -BALL_U - 0.06){ bu = -BALL_U - 0.06; bvu = Math.abs(bvu) * 0.5; }
-    if(bz > BALL_Z1 + 0.04){ bz = BALL_Z1 + 0.04; bvz = -Math.abs(bvz) * 0.5; }
-    else if(bz < BALL_Z0 - 0.02){ bz = BALL_Z0 - 0.02; bvz = Math.abs(bvz) * 0.5; }
+    if(bu > BALL_U + 0.06){ bu = BALL_U + 0.06; bvu = -Math.abs(bvu) * 0.4; }
+    else if(bu < -BALL_U - 0.06){ bu = -BALL_U - 0.06; bvu = Math.abs(bvu) * 0.4; }
+    if(bz > BALL_Z1 + 0.04){ bz = BALL_Z1 + 0.04; bvz = -Math.abs(bvz) * 0.4; }
+    else if(bz < BALL_Z0 - 0.02){ bz = BALL_Z0 - 0.02; bvz = Math.abs(bvz) * 0.4; }
+    // the drawn position glides after the physics position
+    const ks = 1 - Math.exp(-dt / 0.22);
+    bsu += (bu - bsu) * ks;
+    bsz += (bz - bsz) * ks;
   }
+  const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
   // where the ball is on screen this frame (called at the top of renderFrame
   // once the terrain clock for the frame is set)
-  function placeBall(ts){
+  function placeBall(ts, t){
+    if(introPending){ introPending = false; introStart = t; }
+    let e = 0;
+    if(introDone) e = 1;
+    else if(introStart >= 0){
+      e = Math.min(1, (t - introStart) / 2.4);
+      if(e >= 1) introDone = true;
+    }
+    const ee = easeOutCubic(e);
     const rows = CONFIG.rows;
-    const rf = Math.min(Math.max(bz, 0), 1) * rows;
+    const rf = Math.min(Math.max(bsz, 0), 1) * rows;
     const i0 = Math.min(rows - 1, Math.floor(rf));
     const f = rf - i0;
     const scale = scaleForRow(i0) * (1 - f) + scaleForRow(i0 + 1) * f;
     const rw = H * BALL_R;
-    const surf = horizonY + (camHeight - heightAt(bu, bz, ts)) * scale;
-    ballDraw.r = Math.max(7, rw * scale);
-    ballDraw.x = W / 2 + bu * (W / 2);
+    const r = Math.max(7, rw * scale);
+    sinkDepth = rw * 0.8 * ee;
+    const sigU = 1.5 * r / (W / 2);          // dimple half-width ~ the ball's own width
+    sinkInvU = 1 / (2 * sigU * sigU);
+    const sigZ = BALL_R * 3.2;
+    sinkInvZ = 1 / (2 * sigZ * sigZ);
+    const surf = horizonY + (camHeight - heightAt(bsu, bsz, ts) + sinkDepth) * scale;
+    ballDraw.r = r;
+    ballDraw.x = W / 2 + bsu * (W / 2);
     ballDraw.ys = surf;
-    ballDraw.y = surf - ballDraw.r;
+    // it eases down from above while it fades in, then settles into its dimple
+    ballDraw.y = surf - r * 0.92 - (1 - ee) * r * 9;
+    ballDraw.a = ee;
+    ballDraw.e = ee;
     ballDraw.strip = Math.min(rows, Math.max(1, Math.ceil(rf)));
-    ballDraw.on = true;
+    ballDraw.on = ee > 0.003;
   }
   function drawBall(){
-    const a = 1 - Math.min(1, bridgeProgress * 5);
+    if(!ballDraw.on) return;
+    const a = (1 - Math.min(1, bridgeProgress * 5)) * ballDraw.a;
     if(a <= 0.01) return;
-    const { x, y, ys, r } = ballDraw;
+    const { x, y, ys, r, e } = ballDraw;
+    const dark = themeSeen === 'dark';
     ctx.save();
     ctx.globalAlpha = a;
-    // contact shadow on the surface
-    ctx.fillStyle = themeSeen === 'dark' ? 'rgba(0,0,0,.55)' : 'rgba(30,22,6,.26)';
+    // warm pool of light on the grid around it
+    const pool = ctx.createRadialGradient(x, ys, 0, x, ys, r * 3.6);
+    pool.addColorStop(0, dark ? 'rgba(255,214,110,.34)' : 'rgba(255,205,90,.30)');
+    pool.addColorStop(0.45, dark ? 'rgba(255,214,110,.12)' : 'rgba(255,205,90,.10)');
+    pool.addColorStop(1, 'rgba(255,205,90,0)');
+    ctx.save();
+    ctx.translate(x, ys);
+    ctx.scale(1, 0.38);
+    ctx.translate(-x, -ys);
+    ctx.fillStyle = pool;
     ctx.beginPath();
-    ctx.ellipse(x + r * 0.15, ys + r * 0.02, r * 1.05, r * 0.34, 0, 0, Math.PI * 2);
+    ctx.arc(x, ys, r * 3.6, 0, Math.PI * 2);
     ctx.fill();
-    // the sphere: warm gold, lit from the upper left
-    const g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.08, x, y, r);
-    g.addColorStop(0, '#fff7d4');
-    g.addColorStop(0.3, '#f4cf68');
-    g.addColorStop(0.7, '#c48e18');
-    g.addColorStop(1, '#6e4804');
+    ctx.restore();
+    // contact shadow, tighter and darker the closer it is to the surface
+    ctx.globalAlpha = a * (0.35 + 0.65 * e);
+    ctx.fillStyle = dark ? 'rgba(0,0,0,.6)' : 'rgba(40,28,6,.30)';
+    ctx.beginPath();
+    ctx.ellipse(x + r * 0.12, ys, r * (0.7 + 0.45 * e), r * (0.2 + 0.16 * e), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = a;
+    // polished gold sphere, lit from the upper left
+    const g = ctx.createRadialGradient(x - r * 0.4, y - r * 0.46, r * 0.04, x - r * 0.05, y - r * 0.05, r * 1.05);
+    g.addColorStop(0, '#fffbe8');
+    g.addColorStop(0.18, '#fbe08c');
+    g.addColorStop(0.48, '#dba92c');
+    g.addColorStop(0.78, '#a1710e');
+    g.addColorStop(1, '#4e3203');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
-    // thin bounce light along the lower rim
-    ctx.strokeStyle = 'rgba(255,226,140,.45)';
-    ctx.lineWidth = Math.max(0.8, r * 0.09);
+    // the surroundings reflected in it: a pale horizon band across the upper half
+    // and a darker ground reflection below
+    ctx.save();
     ctx.beginPath();
-    ctx.arc(x, y, r * 0.88, Math.PI * 0.18, Math.PI * 0.62);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.clip();
+    const band = ctx.createLinearGradient(0, y - r * 0.5, 0, y + r * 0.05);
+    band.addColorStop(0, 'rgba(255,248,214,0)');
+    band.addColorStop(0.55, 'rgba(255,248,214,.30)');
+    band.addColorStop(1, 'rgba(255,248,214,0)');
+    ctx.fillStyle = band;
+    ctx.fillRect(x - r, y - r * 0.5, r * 2, r * 0.56);
+    const ground = ctx.createLinearGradient(0, y + r * 0.2, 0, y + r);
+    ground.addColorStop(0, 'rgba(60,38,2,0)');
+    ground.addColorStop(1, 'rgba(60,38,2,.38)');
+    ctx.fillStyle = ground;
+    ctx.fillRect(x - r, y + r * 0.2, r * 2, r * 0.8);
+    ctx.restore();
+    // warm light bounced up from the surface along the lower rim
+    ctx.strokeStyle = 'rgba(255,224,130,.5)';
+    ctx.lineWidth = Math.max(0.8, r * 0.1);
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.87, Math.PI * 0.2, Math.PI * 0.64);
+    ctx.stroke();
+    // crisp specular highlight
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.beginPath();
+    ctx.ellipse(x - r * 0.36, y - r * 0.42, r * 0.17, r * 0.11, -0.7, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.4)';
+    ctx.beginPath();
+    ctx.arc(x + r * 0.34, y + r * 0.3, r * 0.06, 0, Math.PI * 2);
+    ctx.fill();
+    // fine edge so it holds its shape on both light and dark grounds
+    ctx.strokeStyle = dark ? 'rgba(255,224,150,.28)' : 'rgba(70,44,4,.32)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
@@ -572,7 +664,7 @@
     tDrift = ts * 0.09;
     tFlow = ts;
 
-    placeBall(ts);
+    placeBall(ts, t);
 
     const morphing = bridgeProgress > 0.0005;
     const front = morphFront();
@@ -594,7 +686,13 @@
         vx[k] = W / 2 + nx * halfW;
         // ball + terrain are evaluated in screen-normalized x so widening
         // the grid past the viewport doesn't stretch the landscape
-        vy[k] = horizonY + (camHeight - heightAt(nx * wf, nz, ts)) * scale;
+        let hgt = heightAt(nx * wf, nz, ts);
+        if(sinkDepth > 0){
+          const du = nx * wf - bsu, dz = nz - bsz;
+          const q = (du * du) * sinkInvU + (dz * dz) * sinkInvZ;
+          if(q < 9) hgt -= sinkDepth * Math.exp(-q);
+        }
+        vy[k] = horizonY + (camHeight - hgt) * scale;
         // per-vertex jitter on the front's position makes it an organic,
         // ragged edge rather than a ruler-straight line across the grid
         vm[k] = morphing ? smooth01((nz - (front - BRIDGE_BAND)) / span + (hA[k] - 0.5) * 0.5) : 0;

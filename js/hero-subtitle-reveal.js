@@ -51,6 +51,8 @@
         cta.classList.add('is-in');
         setTimeout(() => cta.classList.remove('is-in'), 1400);
       }
+      // the gold ball joins the scene once everything else has arrived
+      setTimeout(() => document.dispatchEvent(new CustomEvent('papi:hero-sequence-done')), 700);
     }, total + 150);
   }
 
