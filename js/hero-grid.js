@@ -423,7 +423,11 @@
   let fU = 0, fZ = 0;
   let bsu = bu, bsz = bz;        // smoothed position actually drawn
   const BALL_R = 0.016;          // radius in world height units, as a fraction of canvas height
-  const BALL_GRAVITY = 3.4, BALL_DRAG = 2.0, BALL_VMAX = 0.34;
+  // per request ("make the ball move a lot slower"): every force that drives it is
+  // scaled by BALL_SLOW and the top speed with it, so it drifts at roughly a third
+  // of its old pace (speed ~ force / drag) while still following the slopes
+  const BALL_SLOW = 0.32;
+  const BALL_GRAVITY = 3.4 * BALL_SLOW, BALL_DRAG = 2.0, BALL_VMAX = 0.34 * BALL_SLOW;
   const BALL_U = 0.86, BALL_Z0 = 0.17, BALL_Z1 = 0.7;
   const ballDraw = { on: false, x: 0, y: 0, ys: 0, r: 0, strip: 1, a: 0, e: 0 };
   // the ball is part of the hero's own entrance: invisible until the title,
@@ -445,14 +449,14 @@
     let az = -BALL_GRAVITY * hz * 0.8;
     // the grid's own slow flow also carries it: a drifting current, so the ball
     // travels across the whole landscape instead of settling in the middle valley
-    au += 0.7 * Math.sin(t * 0.2 + 0.8) + 0.3 * Math.sin(t * 0.47);
-    az += 0.42 * Math.sin(t * 0.16 + 2.1) + 0.2 * Math.sin(t * 0.38 + 1);
+    au += BALL_SLOW * (0.7 * Math.sin(t * 0.2 + 0.8) + 0.3 * Math.sin(t * 0.47));
+    az += BALL_SLOW * (0.42 * Math.sin(t * 0.16 + 2.1) + 0.2 * Math.sin(t * 0.38 + 1));
     // soft walls keep it on screen
     if(bu > BALL_U) au -= (bu - BALL_U) * 30; else if(bu < -BALL_U) au -= (bu + BALL_U) * 30;
     if(bz > BALL_Z1) az -= (bz - BALL_Z1) * 60; else if(bz < BALL_Z0) az -= (bz - BALL_Z0) * 60;
     if(t >= nextNudgeAt){
       const ang = Math.random() * 6.283;
-      bvu += Math.cos(ang) * 0.06; bvz += Math.sin(ang) * 0.04;
+      bvu += Math.cos(ang) * 0.06 * BALL_SLOW; bvz += Math.sin(ang) * 0.04 * BALL_SLOW;
       nextNudgeAt = t + 4 + Math.random() * 3;
     }
     // filter the force (~0.45s) so it never changes abruptly
@@ -472,7 +476,7 @@
     if(bz > BALL_Z1 + 0.04){ bz = BALL_Z1 + 0.04; bvz = -Math.abs(bvz) * 0.4; }
     else if(bz < BALL_Z0 - 0.02){ bz = BALL_Z0 - 0.02; bvz = Math.abs(bvz) * 0.4; }
     // the drawn position glides after the physics position
-    const ks = 1 - Math.exp(-dt / 0.22);
+    const ks = 1 - Math.exp(-dt / 0.4);
     bsu += (bu - bsu) * ks;
     bsz += (bz - bsz) * ks;
   }
