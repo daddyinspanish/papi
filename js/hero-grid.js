@@ -148,6 +148,7 @@
   const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let W = 0, H = 0, dpr = 1;
+  let hasRendered = false, lastDrawT = 0; // set once a frame has been drawn (see resize())
   // PERF (per report: "lag when I move my cursor"): the canvas used to render
   // at the full 2x retina size (5M+ pixels every frame on a laptop). 1px
   // hairlines look the same at 1.5x, and dprCap steps further down by itself
@@ -228,8 +229,17 @@
     // capped lower on phones — a full-bleed canvas at 3x is a lot of
     // pixels to repaint every frame for 1px lines that look the same
     dpr = Math.min(window.devicePixelRatio || 1, dprCap);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    // BUG FIX, per report ("the grid does a one-time strobe/flash every time the
+    // site is refreshed"): assigning canvas.width/height ALWAYS wipes the canvas,
+    // even when the value is unchanged, and the next frame only arrives a tick
+    // later — one blank frame, seen as a flash. Resizes fire during load (the pinned
+    // sections settle the layout; the adaptive resolution drop kicks in on the slow
+    // first frames). The size is now only touched when it really changes, and a
+    // frame is redrawn synchronously right after any resize (see the end of this
+    // function), so there is never a blank frame in between.
+    const nw = Math.round(w * dpr), nh = Math.round(h * dpr);
+    if(canvas.width !== nw) canvas.width = nw;
+    if(canvas.height !== nh) canvas.height = nh;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     W = w;
     H = h;
@@ -251,6 +261,8 @@
       rowZ[i] = zNear + t * (zFar - zNear);
       alphaCache[i] = CONFIG.alphaNear + (CONFIG.alphaFar - CONFIG.alphaNear) * t;
     }
+    // repaint at once so the (possibly just-cleared) canvas is never left blank
+    if(hasRendered) renderFrame(lastDrawT);
   }
 
   // ===================================================================
@@ -667,6 +679,8 @@
   }
 
   function renderFrame(t){
+    hasRendered = true;
+    lastDrawT = t;
     readTheme(); // cheap attribute check; keeps the palette locked to the page's theme
     ctx.clearRect(0, 0, W, H);
     ctx.lineWidth = CONFIG.lineWidth;
