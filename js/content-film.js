@@ -47,6 +47,13 @@
   // video (results, what you did, who it was for).
   const VIDEOS = [
     {
+      title: 'Cool Transition',
+      src: 'videos/content/cool-transition.mp4?v=1',
+      poster: 'img/content/cool-transition.webp?v=1',
+      ratio: '9 / 16',
+      description: 'A cinematic transition video.',
+    },
+    {
       title: '4M Dental Implant Center Transformation',
       src: 'videos/content/4m-transformation.mp4?v=1',
       poster: 'img/content/4m-transformation.webp?v=2',
@@ -54,11 +61,11 @@
       description: 'A before-and-after patient transformation filmed for 4M Dental Implant Center.',
     },
     {
-      title: 'Andy Choi, Multi Family Investor',
-      src: 'videos/content/andy-choi.mp4?v=1',
-      poster: 'img/content/andy-choi.webp?v=2',
+      title: 'Patient Transformation',
+      src: 'videos/content/patient-transformation.mp4?v=1',
+      poster: 'img/content/patient-transformation.webp?v=1',
       ratio: '9 / 16',
-      description: 'A real estate house tour for Andy Choi, a multi family investor.',
+      description: 'A before-and-after patient transformation.',
     },
     {
       title: 'Dent All By Dr. Z',
@@ -81,20 +88,15 @@
       ratio: '9 / 16',
       description: 'A look at the team at work.',
     },
-    {
-      title: 'Patient Transformation',
-      src: 'videos/content/patient-transformation.mp4?v=1',
-      poster: 'img/content/patient-transformation.webp?v=1',
-      ratio: '9 / 16',
-      description: 'A before-and-after patient transformation.',
-    },
-    {
-      title: 'Cool Transition',
-      src: 'videos/content/cool-transition.mp4?v=1',
-      poster: 'img/content/cool-transition.webp?v=1',
-      ratio: '9 / 16',
-      description: 'A cinematic transition video.',
-    },
+    // Taken off the carousel for now (per request); the files are still in
+    // videos/content/ and img/content/ — remove the // on each line to bring it back.
+    //     {
+    //       title: 'Andy Choi, Multi Family Investor',
+    //       src: 'videos/content/andy-choi.mp4?v=1',
+    //       poster: 'img/content/andy-choi.webp?v=2',
+    //       ratio: '9 / 16',
+    //       description: 'A real estate house tour for Andy Choi, a multi family investor.',
+    //     },
   ];
   const N = VIDEOS.length;
   if(!N) return;
