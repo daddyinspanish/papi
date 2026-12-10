@@ -316,7 +316,7 @@
   let ballX = 0.12, ballZ = 0.42, ballVX = 0, ballVZ = 0;
   // random-waypoint idle wander state — see its own BUG FIX comment in
   // loop() below
-  let idleTargetX = 0.12, idleTargetZ = 0.42, idleNextPickAt = 0;
+  let smoothPX = 0, smoothPZ = 0.4;
 
   // nx: -1..1 across the grid's width. nz: 0..1 from near to far.
   //
@@ -358,11 +358,11 @@
     const wv = rv + 0.42 * Math.sin(ru * 1.7 - tFlow * 0.45 + seedA);
     const a = Math.sin(wu * 2.6 + wv * 1.9 + seedA + tFlow * 0.5);
     const b = Math.sin(wu * 1.3 - wv * 3.4 + seedB - tFlow * 0.38);
-    const c = Math.sin(wu * 5.2 + wv * 4.1 + tFlow * 0.85);
+    const c = Math.sin(wu * 3.7 + wv * 3.0 + tFlow * 0.6);
     // rounded crest, remapped to 0..1 like the old ridge so the overall
     // height budget (and the grid's bottom margin) is unchanged
     const ridge = (1.0583 - Math.sqrt(a * a + 0.12)) / 0.7123;
-    return (ridge * 0.9 + b * 0.32 + c * 0.1) * env * walls;
+    return (ridge * 0.9 + b * 0.32 + c * 0.06) * env * walls;
   }
 
   // how much the ball is moving right now (0..1) — drives the ripple
@@ -387,8 +387,106 @@
     ) * zTaper * 0.34;
     // concentric rings spreading from the ball, fading with distance
     const d2 = dx * dx + dz * dz * 2.56;
-    const ring = d2 > 4.6 ? 0 : Math.sin(Math.sqrt(d2) * 11 - t * 3.4) * Math.exp(-d2 * 2.4) * (0.1 + 0.5 * ballEnergy);
+    const ring = d2 > 4.6 ? 0 : Math.sin(Math.sqrt(d2) * 8 - t * 2.2) * Math.exp(-d2 * 2.4) * (0.1 + 0.5 * ballEnergy);
     return (ball * 1.25 + ripple + ring) * amplitude + terrain(nx, nz) * terrainAmp;
+  }
+
+  // ===================================================================
+  // THE BALL — per direct request ("make a small ball be moved by the
+  // grid"): a small gold sphere that sits ON the landscape and is carried
+  // by it. Each frame it reads the terrain's slope under itself (finite
+  // differences of heightAt(), which includes the flowing hills, the swell
+  // and the cursor's bump) and accelerates downhill, with rolling friction,
+  // soft walls so it stays in view, and a tiny random nudge now and then so
+  // it never parks in a dip. As the waves flow and the cursor raises a hill
+  // under it, the ball is rolled and shoved along. It is drawn inside the
+  // terrain's far-to-near strip loop in renderFrame(), so nearer ridges
+  // hide it exactly like they hide the grid lines behind them.
+  // ===================================================================
+  let bu = -0.35, bz = 0.5, bvu = 0, bvz = 0;
+  let nextNudgeAt = 1.2;
+  const BALL_R = 0.014;           // radius in world height units, as a fraction of canvas height
+  const BALL_GRAVITY = 7.5, BALL_DRAG = 1.3, BALL_VMAX = 1.3;
+  const BALL_U = 0.86, BALL_Z0 = 0.17, BALL_Z1 = 0.7;
+  const ballDraw = { on: false, x: 0, y: 0, ys: 0, r: 0, strip: 1 };
+  function stepBall(dt, ts, t){
+    const e = 0.035;
+    const invH = H > 0 ? 1 / H : 0;
+    const hu = (heightAt(bu + e, bz, ts) - heightAt(bu - e, bz, ts)) / (2 * e) * invH;
+    const hz = (heightAt(bu, bz + e, ts) - heightAt(bu, bz - e, ts)) / (2 * e) * invH;
+    let au = -BALL_GRAVITY * hu;
+    let az = -BALL_GRAVITY * hz * 0.8;
+    // the grid's own slow flow also carries it: a drifting current, so the ball
+    // travels across the whole landscape (out to the sides, up and down the
+    // depth) instead of settling in the valley that runs down the middle
+    au += 1.7 * Math.sin(t * 0.33 + 0.8) + 0.8 * Math.sin(t * 0.81);
+    az += 1.1 * Math.sin(t * 0.26 + 2.1) + 0.5 * Math.sin(t * 0.67 + 1);
+    // soft walls keep it on screen
+    if(bu > BALL_U) au -= (bu - BALL_U) * 45; else if(bu < -BALL_U) au -= (bu + BALL_U) * 45;
+    if(bz > BALL_Z1) az -= (bz - BALL_Z1) * 90; else if(bz < BALL_Z0) az -= (bz - BALL_Z0) * 90;
+    if(t >= nextNudgeAt){
+      const ang = Math.random() * 6.283;
+      bvu += Math.cos(ang) * 0.28; bvz += Math.sin(ang) * 0.2;
+      nextNudgeAt = t + 2.5 + Math.random() * 2.5;
+    }
+    const damp = Math.exp(-BALL_DRAG * dt);
+    bvu = (bvu + au * dt) * damp;
+    bvz = (bvz + az * dt) * damp;
+    const sp = Math.sqrt(bvu * bvu + bvz * bvz);
+    if(sp > BALL_VMAX){ bvu *= BALL_VMAX / sp; bvz *= BALL_VMAX / sp; }
+    bu += bvu * dt;
+    bz += bvz * dt;
+    // hard limits (with a little bounce) in case a hill carries it past the soft walls
+    if(bu > BALL_U + 0.06){ bu = BALL_U + 0.06; bvu = -Math.abs(bvu) * 0.5; }
+    else if(bu < -BALL_U - 0.06){ bu = -BALL_U - 0.06; bvu = Math.abs(bvu) * 0.5; }
+    if(bz > BALL_Z1 + 0.04){ bz = BALL_Z1 + 0.04; bvz = -Math.abs(bvz) * 0.5; }
+    else if(bz < BALL_Z0 - 0.02){ bz = BALL_Z0 - 0.02; bvz = Math.abs(bvz) * 0.5; }
+  }
+  // where the ball is on screen this frame (called at the top of renderFrame
+  // once the terrain clock for the frame is set)
+  function placeBall(ts){
+    const rows = CONFIG.rows;
+    const rf = Math.min(Math.max(bz, 0), 1) * rows;
+    const i0 = Math.min(rows - 1, Math.floor(rf));
+    const f = rf - i0;
+    const scale = scaleForRow(i0) * (1 - f) + scaleForRow(i0 + 1) * f;
+    const rw = H * BALL_R;
+    const surf = horizonY + (camHeight - heightAt(bu, bz, ts)) * scale;
+    ballDraw.r = Math.max(7, rw * scale);
+    ballDraw.x = W / 2 + bu * (W / 2);
+    ballDraw.ys = surf;
+    ballDraw.y = surf - ballDraw.r;
+    ballDraw.strip = Math.min(rows, Math.max(1, Math.ceil(rf)));
+    ballDraw.on = true;
+  }
+  function drawBall(){
+    const a = 1 - Math.min(1, bridgeProgress * 5);
+    if(a <= 0.01) return;
+    const { x, y, ys, r } = ballDraw;
+    ctx.save();
+    ctx.globalAlpha = a;
+    // contact shadow on the surface
+    ctx.fillStyle = themeSeen === 'dark' ? 'rgba(0,0,0,.55)' : 'rgba(30,22,6,.26)';
+    ctx.beginPath();
+    ctx.ellipse(x + r * 0.15, ys + r * 0.02, r * 1.05, r * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // the sphere: warm gold, lit from the upper left
+    const g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.08, x, y, r);
+    g.addColorStop(0, '#fff7d4');
+    g.addColorStop(0.3, '#f4cf68');
+    g.addColorStop(0.7, '#c48e18');
+    g.addColorStop(1, '#6e4804');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    // thin bounce light along the lower rim
+    ctx.strokeStyle = 'rgba(255,226,140,.45)';
+    ctx.lineWidth = Math.max(0.8, r * 0.09);
+    ctx.beginPath();
+    ctx.arc(x, y, r * 0.88, Math.PI * 0.18, Math.PI * 0.62);
+    ctx.stroke();
+    ctx.restore();
   }
 
   // ---- per-vertex scratch buffers (allocated once, reused every frame)
@@ -473,6 +571,8 @@
     tSin = Math.sin(ang);
     tDrift = ts * 0.09;
     tFlow = ts;
+
+    placeBall(ts);
 
     const morphing = bridgeProgress > 0.0005;
     const front = morphFront();
@@ -563,6 +663,7 @@
         }
       }
       flushSegs(stripBuckets);
+      if(i === ballDraw.strip) drawBall();
     }
 
     if(!morphing) return;
@@ -600,6 +701,8 @@
   // public hook for js/scroll-journey-hero.js — see the BRIDGE WAVE
   // comment above bridgeHighlight() for the full story
   window.PapiHeroGrid = {
+    // read-only view of the ball's state (used to check it from the console)
+    ball(){ return { u: bu, z: bz, vu: bvu, vz: bvz, draw: ballDraw }; },
     setBridgeProgress(p){
       bridgeTarget = Math.max(0, Math.min(1, p));
       // the drawn value eases toward this each frame (see loop()) so
@@ -656,7 +759,7 @@
   // stream looked steppy. Now it runs at the display's own rate and only
   // backs off to ~30fps if frames are measurably expensive (slow device
   // or heavy morph), recovering again once they get cheap.
-  let minInterval = window.innerWidth < 640 ? 1000 / 40 : 0;
+  let minInterval = 0;
   let costAvg = 8;
   let frameTs = 0, gapAvg = 16.7, slowFrames = 0;
   let lastRenderTs = 0;
@@ -671,26 +774,31 @@
       // chase the cursor when it's present; otherwise wander to a fresh
       // random point every ~0.5-1.3s so there's always something to
       // find (touch devices never send a pointer)
+      // per direct request ("make the grid animation a lot smoother"): the
+      // cursor target is low-pass filtered (no more raw, jittery pointer
+      // positions into the spring), and with no pointer the bump follows a
+      // continuous, slow Lissajous path instead of snapping to a new random
+      // waypoint every second (each snap kicked the spring and made the whole
+      // surface lurch).
       let targetX, targetZ;
+      const sm = 1 - Math.exp(-10 * dt);
+      smoothPX += (pointerNX - smoothPX) * sm;
+      smoothPZ += (pointerNZ - smoothPZ) * sm;
       if(pointerActive){
-        targetX = pointerNX;
-        targetZ = Math.max(0.12, Math.min(0.85, pointerNZ));
+        targetX = smoothPX;
+        targetZ = Math.max(0.12, Math.min(0.85, smoothPZ));
       } else {
-        if(t >= idleNextPickAt){
-          idleTargetX = (Math.random() * 2 - 1) * 0.9;
-          idleTargetZ = 0.14 + Math.random() * 0.7;
-          // touch devices only ever run this idle path, so it stays gentle there
-          idleNextPickAt = t + (isMobileDevice ? 1.2 : 0.7) + Math.random() * (isMobileDevice ? 1.6 : 1.0);
-        }
-        targetX = idleTargetX;
-        targetZ = idleTargetZ;
+        const sp = isMobileDevice ? 0.55 : 0.7;
+        targetX = 0.8 * Math.sin(t * 0.37 * sp + 1.3) + 0.18 * Math.sin(t * 0.91 * sp);
+        targetZ = 0.48 + 0.27 * Math.sin(t * 0.29 * sp + 0.4) + 0.07 * Math.sin(t * 0.77 * sp + 2);
+        smoothPX = targetX; smoothPZ = targetZ;
       }
       // the ball is an UNDERDAMPED spring (damping ratio ~0.55): it
       // overshoots and settles instead of easing in a straight line,
       // which is what makes the surface feel elastic. Sub-stepped so the
       // feel doesn't change with the frame rate.
       // softer, more damped spring while nothing is steering it
-      const SPRING_K = pointerActive ? 34 : 22, SPRING_C = pointerActive ? 6.4 : 5.6;
+      const SPRING_K = pointerActive ? 34 : 14, SPRING_C = pointerActive ? 6.4 : 5.2;
       let rem = dt;
       while(rem > 1e-6){
         const h = Math.min(rem, 1 / 120);
@@ -700,6 +808,7 @@
         ballZ += ballVZ * h;
         rem -= h;
       }
+      stepBall(dt, t * TIME_SCALE, t);
       const speed = Math.sqrt(ballVX * ballVX + ballVZ * ballVZ);
       ballEnergy += (Math.min(1, speed * 0.45) - ballEnergy) * (1 - Math.exp(-3 * dt));
       // ease the scroll-driven morph so wheel/touch steps blend together
@@ -729,7 +838,7 @@
       frameTs = ts;
       // last resort once resolution is already at the floor
       if(dprCap <= 1 && costAvg > 13 && minInterval < 30) minInterval = 1000 / 30;
-      else if(costAvg < 6 && minInterval === 1000 / 30) minInterval = window.innerWidth < 640 ? 1000 / 40 : 0;
+      else if(costAvg < 6 && minInterval === 1000 / 30) minInterval = 0;
     }
     rafId = requestAnimationFrame(loop);
   }
