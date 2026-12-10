@@ -499,34 +499,52 @@
     ballDraw.strip = Math.min(rows, Math.max(1, Math.ceil(rf)));
     ballDraw.on = ee > 0.003;
   }
+  // The light pool and contact shadow are painted on the terrain BEFORE that strip's
+  // grid lines (see renderFrame), so the lines stay crisp over them instead of being
+  // smeared by a shadow lying on top. Both use soft radial falloffs, no hard edge.
+  function ballAlpha(){
+    if(!ballDraw.on) return 0;
+    return (1 - Math.min(1, bridgeProgress * 5)) * ballDraw.a;
+  }
+  function drawBallShadow(){
+    const a = ballAlpha();
+    if(a <= 0.01) return;
+    const { x, ys, r, e } = ballDraw;
+    const dark = themeSeen === 'dark';
+    ctx.save();
+    ctx.globalAlpha = a;
+    // flatten the circular gradients onto the ground plane
+    ctx.translate(x, ys);
+    ctx.scale(1, 0.38);
+    ctx.translate(-x, -ys);
+    // warm pool of light
+    const pool = ctx.createRadialGradient(x, ys, 0, x, ys, r * 3.4);
+    pool.addColorStop(0, dark ? 'rgba(255,214,110,.26)' : 'rgba(255,205,90,.22)');
+    pool.addColorStop(0.5, dark ? 'rgba(255,214,110,.09)' : 'rgba(255,205,90,.08)');
+    pool.addColorStop(1, 'rgba(255,205,90,0)');
+    ctx.fillStyle = pool;
+    ctx.beginPath();
+    ctx.arc(x, ys, r * 3.4, 0, Math.PI * 2);
+    ctx.fill();
+    // soft contact shadow: darkest right under the ball, feathered to nothing
+    ctx.globalAlpha = a * (0.4 + 0.6 * e);
+    const sr = r * (1.05 + 0.35 * e);
+    const sh = ctx.createRadialGradient(x + r * 0.12, ys, 0, x + r * 0.12, ys, sr);
+    sh.addColorStop(0, dark ? 'rgba(0,0,0,.5)' : 'rgba(40,28,6,.26)');
+    sh.addColorStop(0.55, dark ? 'rgba(0,0,0,.22)' : 'rgba(40,28,6,.10)');
+    sh.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sh;
+    ctx.beginPath();
+    ctx.arc(x + r * 0.12, ys, sr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
   function drawBall(){
-    if(!ballDraw.on) return;
-    const a = (1 - Math.min(1, bridgeProgress * 5)) * ballDraw.a;
+    const a = ballAlpha();
     if(a <= 0.01) return;
     const { x, y, ys, r, e } = ballDraw;
     const dark = themeSeen === 'dark';
     ctx.save();
-    ctx.globalAlpha = a;
-    // warm pool of light on the grid around it
-    const pool = ctx.createRadialGradient(x, ys, 0, x, ys, r * 3.6);
-    pool.addColorStop(0, dark ? 'rgba(255,214,110,.34)' : 'rgba(255,205,90,.30)');
-    pool.addColorStop(0.45, dark ? 'rgba(255,214,110,.12)' : 'rgba(255,205,90,.10)');
-    pool.addColorStop(1, 'rgba(255,205,90,0)');
-    ctx.save();
-    ctx.translate(x, ys);
-    ctx.scale(1, 0.38);
-    ctx.translate(-x, -ys);
-    ctx.fillStyle = pool;
-    ctx.beginPath();
-    ctx.arc(x, ys, r * 3.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    // contact shadow, tighter and darker the closer it is to the surface
-    ctx.globalAlpha = a * (0.35 + 0.65 * e);
-    ctx.fillStyle = dark ? 'rgba(0,0,0,.6)' : 'rgba(40,28,6,.30)';
-    ctx.beginPath();
-    ctx.ellipse(x + r * 0.12, ys, r * (0.7 + 0.45 * e), r * (0.2 + 0.16 * e), 0, 0, Math.PI * 2);
-    ctx.fill();
     ctx.globalAlpha = a;
     // polished gold sphere, lit from the upper left
     const g = ctx.createRadialGradient(x - r * 0.4, y - r * 0.46, r * 0.04, x - r * 0.05, y - r * 0.05, r * 1.05);
@@ -738,6 +756,8 @@
           ctx.fill();
         }
       }
+
+      if(i === ballDraw.strip) drawBallShadow(); // under this strip's grid lines
 
       // depth line (this row); rows inside the morph front are brightened
       // so the sweep reads as a travelling crest
