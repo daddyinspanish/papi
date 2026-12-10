@@ -3059,10 +3059,8 @@ body, a{ cursor:none; }
 /* "Premium" and "Businesses." (per direct request): a different typeface — Instrument
    Serif italic, an editorial display face with a taller, finer line than the
    Fraunces around it — and a slow "premium pulse": the word breathes up ~3.5%
-   while a soft brand-colored halo swells behind it, then both settle. The two
-   words pulse in alternation (the second is half a cycle behind). Only transform
-   and opacity animate, so it stays on the compositor; js/anim-idle.js pauses it
-   off-screen. */
+   while the gold itself brightens (no glow or gradient), then both settle. The two
+   words pulse in alternation (the second is half a cycle behind). Only two short words animate; js/anim-idle.js pauses it off-screen. */
 .hero-title-em{
   display:inline-block;
   position:relative;
@@ -3077,31 +3075,19 @@ body, a{ cursor:none; }
   -webkit-text-stroke:.022em currentColor;
   paint-order:stroke fill;
   transform-origin:50% 62%;
+  --em-gold-a:#a8730a;
+  --em-gold-b:#dba628;
+  color:var(--em-gold-a);
   animation:heroEmPulse 3.8s cubic-bezier(.45, 0, .25, 1) infinite;
 }
+html[data-theme="dark"] .hero-title-em{ --em-gold-a:#e2b13f; --em-gold-b:#ffe49a; }
 .hero-title-em--b{ animation-delay:-1.9s; }
-.hero-title-em::after{
-  content:'';
-  position:absolute;
-  inset:-.1em -.28em;
-  z-index:-1;
-  border-radius:50%;
-  background:radial-gradient(closest-side, rgba(var(--brand-rgb), .5), rgba(var(--brand-rgb), .16) 55%, rgba(var(--brand-rgb), 0) 100%);
-  opacity:0;
-  pointer-events:none;
-  animation:heroEmGlow 3.8s cubic-bezier(.45, 0, .25, 1) infinite;
-  animation-delay:inherit;
-}
 @keyframes heroEmPulse{
-  0%, 100%{ transform:scale(1); }
-  45%{ transform:scale(1.035); }
-}
-@keyframes heroEmGlow{
-  0%, 100%{ opacity:0; transform:scale(.85); }
-  45%{ opacity:1; transform:scale(1.05); }
+  0%, 100%{ transform:scale(1); color:var(--em-gold-a); }
+  45%{ transform:scale(1.035); color:var(--em-gold-b); }
 }
 @media (prefers-reduced-motion: reduce){
-  .hero-title-em, .hero-title-em::after{ animation:none; }
+  .hero-title-em{ animation:none; }
 }
 
 /* hero title entrance (js/hero-title-intro.js): words arrive one after another,
