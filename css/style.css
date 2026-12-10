@@ -4310,3 +4310,81 @@ html[data-theme="dark"] .cs-card.is-active{
   .cs-card, .cs-cta{ transition:none; }
   .cs-fill, .cs-num.is-active{ animation:none; }
 }
+
+
+/* ===================================================================
+   STICKY CONTACT BAR (js/sticky-cta.js) — "Call now" + "Get a free quote".
+   Solid (not blurred) pill: no backdrop-filter anywhere on this site.
+=================================================================== */
+.sticky-cta{
+  position:fixed;
+  left:50%;
+  bottom:max(1rem, env(safe-area-inset-bottom));
+  z-index:890;
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  padding:.4rem;
+  width:max-content;
+  max-width:calc(100vw - 1.5rem);
+  border-radius:999px;
+  background:var(--card);
+  border:1px solid rgba(var(--ink-rgb), .12);
+  box-shadow:0 18px 40px -14px rgba(0,0,0,.4), 0 2px 8px rgba(0,0,0,.12);
+  opacity:0;
+  visibility:hidden;
+  transform:translate(-50%, 24px);
+  transition:opacity .35s var(--ease-out), transform .45s var(--ease-out), visibility 0s linear .45s;
+}
+.sticky-cta.is-visible{
+  opacity:1;
+  visibility:visible;
+  transform:translate(-50%, 0);
+  transition:opacity .35s var(--ease-out), transform .45s var(--ease-out), visibility 0s;
+}
+.sticky-cta a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.5rem;
+  min-height:44px;
+  padding:0 1.25rem;
+  border-radius:999px;
+  font-family:'Inter', sans-serif;
+  font-size:.8rem;
+  font-weight:700;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:transform .25s var(--ease-out), filter .25s ease, box-shadow .25s ease;
+}
+.sticky-cta a:hover{ transform:translateY(-2px); }
+.sticky-cta a:active{ transform:translateY(0) scale(.97); }
+.sticky-cta a:focus-visible{ outline:2px solid var(--gold-deep); outline-offset:3px; }
+.sticky-cta-call{
+  color:var(--ink-text);
+  background:rgba(var(--ink-rgb), .06);
+  border:1px solid rgba(var(--ink-rgb), .14);
+}
+.sticky-cta-call:hover{ background:rgba(var(--ink-rgb), .1); }
+.sticky-cta-call svg{ flex:none; color:var(--gold-deep); }
+.sticky-cta-quote{
+  color:#2a1b02;
+  text-shadow:0 1px 0 rgba(255, 240, 190, .65);
+  background:linear-gradient(180deg, rgba(244,206,98,1) 0%, rgba(222,170,38,1) 52%, rgba(184,128,14,1) 100%);
+  border:1px solid rgba(255,255,255,.5);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.8), inset 0 -6px 12px -4px rgba(255,232,170,.45), 0 8px 18px -8px rgba(168,115,10,.7);
+}
+.sticky-cta-quote:hover{ filter:brightness(1.05) saturate(1.1); }
+/* lift the chat launcher and newsletter tab clear of the bar while it's showing */
+.faq-bot, .newsletter-popup{ transition:bottom .4s var(--ease-out), opacity .4s var(--ease-out), transform .4s var(--ease-out); }
+body.has-cta-bar .faq-bot,
+body.has-cta-bar .newsletter-popup{ bottom:calc(1.25rem + 64px); }
+@media (max-width: 480px){
+  .sticky-cta{ gap:.35rem; padding:.35rem; }
+  .sticky-cta a{ padding:0 .95rem; font-size:.72rem; letter-spacing:.04em; }
+}
+@media (prefers-reduced-motion: reduce){
+  .sticky-cta, .sticky-cta.is-visible{ transition:none; }
+}
