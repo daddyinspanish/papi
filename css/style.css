@@ -4455,3 +4455,63 @@ body.has-cta-bar .newsletter-popup{ bottom:calc(1.25rem + 64px); }
 @media (prefers-reduced-motion: reduce){
   .st-title.st-run .st-in, .st-eyebrow.st-run, .st-eyebrow.st-run::before, .st-eyebrow.st-run.st-center::after{ animation:none; }
 }
+
+
+/* ===================================================================
+   STEP MOTION — per direct request: the steps popped up and came back down
+   too fast. Cards now travel on one long, symmetric ease (no spring
+   overshoot) in both directions, with a brief motion blur that peaks while
+   they move fastest (.is-moving, from js/step-motion.js). Steps slide in
+   more slowly out of a blur, and the numbers pop with a softer, longer glow.
+   Later in the file than the base rules on purpose, so these win.
+=================================================================== */
+.cs-card,
+.cs-card.is-active,
+.process-timeline-card,
+.process-timeline-card.is-active{
+  transition:
+    transform 1.2s cubic-bezier(.22, 1, .36, 1),
+    border-color .9s ease,
+    box-shadow 1.2s cubic-bezier(.22, 1, .36, 1);
+}
+.cs-card.is-moving,
+.process-timeline-card.is-moving{
+  animation:stepMotionBlur 1.2s cubic-bezier(.4, 0, .2, 1);
+}
+@keyframes stepMotionBlur{
+  0%{ filter:blur(0); }
+  24%{ filter:blur(3.4px); }
+  64%{ filter:blur(1.2px); }
+  100%{ filter:blur(0); }
+}
+/* entrance: slower, easing out of a blur */
+.cs-step{
+  filter:blur(10px);
+  transition:opacity 1.3s ease-out, transform 1.6s cubic-bezier(.16, 1, .3, 1), filter 1.3s ease-out;
+}
+.cs-step.is-in{ filter:none; }
+.process-timeline-step[data-reveal]{
+  transform:translateY(46px) scale(.97);
+  filter:blur(10px);
+  transition:opacity 1.3s ease-out, transform 1.6s cubic-bezier(.16, 1, .3, 1), filter 1.3s ease-out;
+}
+.process-timeline-step[data-reveal].is-revealed{ transform:none; filter:none; }
+/* the numbers: a softer, longer pop */
+.cs-num, .process-timeline-number{
+  transition:background .9s var(--ease-out), border-color .9s var(--ease-out), color .9s var(--ease-out), box-shadow .9s var(--ease-out);
+}
+.cs-num.is-active,
+.process-timeline-number.is-active{
+  animation:stepNumberPop 1.2s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes stepNumberPop{
+  0%{ transform:scale(1); }
+  38%{ transform:scale(1.2); box-shadow:0 10px 30px -8px rgba(var(--brand-rgb), .75), 0 0 0 6px var(--paper), 0 0 20px rgba(226, 177, 63, .8); }
+  100%{ transform:scale(1); }
+}
+@media (prefers-reduced-motion: reduce){
+  .cs-step, .process-timeline-step[data-reveal]{ filter:none; transition:none; }
+  .cs-card, .cs-card.is-active, .process-timeline-card, .process-timeline-card.is-active{ transition:none; }
+  .cs-card.is-moving, .process-timeline-card.is-moving,
+  .cs-num.is-active, .process-timeline-number.is-active{ animation:none; }
+}
