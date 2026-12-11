@@ -3457,104 +3457,103 @@ html[data-theme="dark"] .hero-title-em{ --em-gold-a:#e2b13f; --em-gold-b:#ffe49a
    column's own gap for spacing) — always active, no lock/unlock state
    at all, since the steps it used to gate on live in their own section
    further down the page now. */
+/* ---- HERO CTA: no button. A quiet scroll cue instead of a pill:
+   small-caps label, a hairline of gold dropping beneath it, and a dot that
+   runs down the line and lands. Hover/focus: the letters warm to gold one
+   after another, the line grows and the dot is pulled further down. No
+   fill, no border, no shadow, no backdrop-filter. The element still holds
+   plain text only (js/scroll-journey-hero.js rewrites its innerHTML into
+   per-letter spans), so the line and dot are pseudo-elements. ---- */
 .process-hero-cta{
+  --base:46px;
+  --len:46px;
   position:relative;
   z-index:5;
   display:inline-flex;
   align-items:center;
   justify-content:center;
   font-family:'Inter', sans-serif;
-  font-size:.82rem;
-  font-weight:700;
-  letter-spacing:.14em;
+  font-size:.74rem;
+  font-weight:600;
+  letter-spacing:.34em;
+  text-indent:.34em;           /* balances the trailing tracking so it centers optically */
   text-transform:uppercase;
   text-decoration:none;
-  border-radius:999px;
-  padding:1rem 2.4rem;
+  color:rgba(var(--ink-rgb), .86);
   white-space:nowrap;
-  overflow:hidden;
-  /* BUG FIX: per direct request, this and .process-hero-start needed a
-     color that actually "matches/contrasts the whites" — the old dark-
-     glass-plus-metallic-sweep treatment read as muddy against the new
-     white page (a dark button trying to also look "white" via its
-     gradient stops never fully worked). Rebuilt on the same solid gold
-     sweep + dark text already proven out on .quote-submit (this site's
-     other primary CTA) — a bold, unambiguous gold fill reads as a
-     clear, premium contrast against white, rather than competing with
-     it. The glint sweep (::before below) stays; it works over any
-     base color. */
-  /* premium glass (per direct request): a translucent gold body that
-     deepens toward the bottom, a bright hairline along the top edge, a soft
-     inner glow at the bottom, a glossy reflection on the upper half (::after)
-     and a moving glint (::before). No backdrop-filter anywhere (it froze this
-     site before) — the depth comes from layered gradients and shadows only. */
-  color:#2a1b02;
-  text-shadow:0 1px 0 rgba(255, 240, 190, .65);
-  background:
-    radial-gradient(120% 90% at 50% 130%, rgba(255,220,120, .55), rgba(255,220,120, 0) 60%),
-    linear-gradient(180deg, rgba(244,206,98, .94) 0%, rgba(222,170,38, .95) 48%, rgba(178,122,12, .97) 100%);
-  border:1px solid rgba(255, 244, 205, .75); /* even all the way round: no dark line along the bottom */
-  box-shadow:
-    0 14px 30px -10px rgba(168,115,10, .65),
-    inset 0 1.5px 0 rgba(255, 255, 255, .85),
-    inset 0 -10px 18px -6px rgba(255,232,170, .45),
-    inset 0 0 0 1px rgba(255, 255, 255, .12);
-  transition:transform .3s var(--ease-out), box-shadow .3s var(--ease-out), filter .3s var(--ease-out);
+  padding:.4rem .6rem calc(var(--base) + .9rem);   /* fixed, so growing the line never shifts the layout below */
+  background:none;
+  border:0;
+  border-radius:2px;
+  transition:color .4s ease;
+  -webkit-tap-highlight-color:transparent;
 }
-/* glossy reflection across the upper half of the pane */
+.process-hero-cta .hero-cta-char{
+  position:relative;
+  transition:color .45s ease, transform .45s cubic-bezier(.16,1,.3,1);
+}
+/* the line */
 .process-hero-cta::after{
   content:'';
   position:absolute;
-  left:3%; right:3%; top:2px;
-  height:50%;
-  border-radius:999px 999px 60% 60% / 999px 999px 100% 100%;
-  background:linear-gradient(180deg, rgba(255, 255, 255, .62) 0%, rgba(255, 255, 255, .16) 70%, rgba(255, 255, 255, .04) 100%);
-  pointer-events:none;
+  left:50%;
+  top:calc(100% - var(--base) - .1rem);
+  width:1px;
+  height:var(--len);
+  background:linear-gradient(180deg, rgba(var(--brand-rgb), .95), rgba(var(--brand-rgb), .08));
+  transform-origin:top center;
+  transition:height .8s cubic-bezier(.16,1,.3,1), top .8s cubic-bezier(.16,1,.3,1);
 }
-/* keep the (split) letters above the gloss and glint */
-.process-hero-cta .hero-cta-char{ position:relative; z-index:2; }
-/* per direct request: "make that button have the shine sweep actually
-   move" — it previously only swept once, on hover; this now sweeps
-   continuously on a loop (a long pause at each end so it reads as an
-   occasional glint, not a constant strobe), then speeds up as an extra
-   "catching the light" cue right when someone's about to click */
+/* the dot that runs down the line and lands, then ripples */
 .process-hero-cta::before{
   content:'';
   position:absolute;
-  inset:-60% -30%;
-  background:linear-gradient(115deg, transparent 43%, rgba(255,255,255,.55) 50%, transparent 57%);
-  transform:translateX(-140%);
+  left:50%;
+  top:calc(100% - var(--base) - .1rem);
+  width:7px; height:7px;
+  margin-left:-3px;
+  border-radius:50%;
+  background:rgb(var(--brand-rgb));
+  animation:heroCtaDrop 3.2s cubic-bezier(.65,0,.25,1) infinite;
   pointer-events:none;
-  animation:processHeroCtaGlint 3.4s ease-in-out infinite;
 }
-@keyframes processHeroCtaGlint{
-  0%{ transform:translateX(-140%); }
-  35%{ transform:translateX(140%); }
-  100%{ transform:translateX(140%); }
+@keyframes heroCtaDrop{
+  0%  { transform:translateY(-2px) scale(.6); opacity:0; box-shadow:0 0 0 0 rgba(var(--brand-rgb), 0); }
+  12% { opacity:1; transform:translateY(0) scale(1); }
+  62% { transform:translateY(calc(var(--len) - 3px)) scale(1); opacity:1; box-shadow:0 0 0 0 rgba(var(--brand-rgb), .5); }
+  92% { transform:translateY(calc(var(--len) - 3px)) scale(1); opacity:.9; box-shadow:0 0 0 11px rgba(var(--brand-rgb), 0); }
+  100%{ transform:translateY(calc(var(--len) - 3px)) scale(.6); opacity:0; box-shadow:0 0 0 11px rgba(var(--brand-rgb), 0); }
 }
-/* per a full-site heat audit: .process-hero-title/.process-hero-cta
-   (both animate background-position — a real repaint, not just a
-   composite) and the 4 simultaneous .process-reveal-title shines (all
-   4 process-step panels exist in the DOM at once, see
-   js/scroll-journey-process.js) are paused off-screen by
-   js/anim-idle.js's generic .is-anim-idle mechanism (see its #hero and
-   #ourProcessSection groups) rather than a bespoke rule here —
-   consolidated so there's one canonical off-screen-pause system
-   site-wide instead of two. */
-.process-hero-cta:hover::before{
-  animation-duration:1.1s;
+.process-hero-cta:hover,
+.process-hero-cta:focus-visible{
+  --len:62px;
+  color:rgb(var(--brand-rgb));
+  outline:none;
 }
-.process-hero-cta:hover{
-  transform:translateY(-3px) scale(1.035);
-  filter:saturate(1.12) brightness(1.04);
-  box-shadow:
-    0 20px 38px -10px rgba(168,115,10, .75),
-    0 3px 8px rgba(90,60,6, .28),
-    inset 0 1.5px 0 rgba(255, 255, 255, .95),
-    inset 0 -10px 20px -6px rgba(255,240,200, .6),
-    inset 0 0 0 1px rgba(255, 255, 255, .18);
+.process-hero-cta:hover::before{ animation-duration:1.7s; }
+.process-hero-cta:hover .hero-cta-char:nth-child(1),.process-hero-cta:focus-visible .hero-cta-char:nth-child(1){ transition-delay:0ms; }
+.process-hero-cta:hover .hero-cta-char:nth-child(2),.process-hero-cta:focus-visible .hero-cta-char:nth-child(2){ transition-delay:28ms; }
+.process-hero-cta:hover .hero-cta-char:nth-child(3),.process-hero-cta:focus-visible .hero-cta-char:nth-child(3){ transition-delay:56ms; }
+.process-hero-cta:hover .hero-cta-char:nth-child(4),.process-hero-cta:focus-visible .hero-cta-char:nth-child(4){ transition-delay:84ms; }
+.process-hero-cta:hover .hero-cta-char:nth-child(5),.process-hero-cta:focus-visible .hero-cta-char:nth-child(5){ transition-delay:112ms; }
+.process-hero-cta:hover .hero-cta-char:nth-child(6),.process-hero-cta:focus-visible .hero-cta-char:nth-child(6){ transition-delay:140ms; }
+.process-hero-cta:hover .hero-cta-char:nth-child(7),.process-hero-cta:focus-visible .hero-cta-char:nth-child(7){ transition-delay:168ms; }
+.process-hero-cta:hover .hero-cta-char:nth-child(8),.process-hero-cta:focus-visible .hero-cta-char:nth-child(8){ transition-delay:196ms; }
+.process-hero-cta:hover .hero-cta-char:nth-child(9),.process-hero-cta:focus-visible .hero-cta-char:nth-child(9){ transition-delay:224ms; }
+.process-hero-cta:hover .hero-cta-char:nth-child(10),.process-hero-cta:focus-visible .hero-cta-char:nth-child(10){ transition-delay:252ms; }
+.process-hero-cta:hover .hero-cta-char:nth-child(11),.process-hero-cta:focus-visible .hero-cta-char:nth-child(11){ transition-delay:280ms; }
+.process-hero-cta:hover .hero-cta-char:nth-child(12),.process-hero-cta:focus-visible .hero-cta-char:nth-child(12){ transition-delay:308ms; }
+.process-hero-cta:hover .hero-cta-char,
+.process-hero-cta:focus-visible .hero-cta-char{ color:rgb(var(--brand-rgb)); }
+.process-hero-cta:focus-visible{ box-shadow:0 0 0 1px rgba(var(--brand-rgb), .55); }
+.process-hero-cta:active{ --len:70px; }
+/* the line draws itself in with the rest of the hero's arrival */
+.process-hero-cta.is-in::after{ animation:heroCtaLine 1.3s cubic-bezier(.16,1,.3,1) .3s backwards; }
+@keyframes heroCtaLine{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
+@media (prefers-reduced-motion: reduce){
+  .process-hero-cta.is-in::after{ animation:none; }
+  .process-hero-cta::before{ animation:none; opacity:1; transform:translateY(calc(var(--len) - 3px)); }
 }
-.process-hero-cta:active{ transform:translateY(0) scale(.98); filter:brightness(.97); }
 
 /* per direct request: "add the social media icons we had before,
    under the view our work button" — sized down (32px vs 38px) since
@@ -3952,9 +3951,11 @@ html[data-theme="dark"] .hero-title-em{ --em-gold-a:#e2b13f; --em-gold-b:#ffe49a
     font-size:clamp(1.9rem, 8.6vw, 2.6rem);
   }
   .process-hero-cta{
-    padding:.75rem 1.5rem;
+    --base:38px;
+    --len:38px;
     font-size:.68rem;
-    letter-spacing:.1em;
+    letter-spacing:.3em;
+    text-indent:.3em;
   }
 }
 
