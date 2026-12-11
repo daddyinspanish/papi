@@ -4625,10 +4625,43 @@ html.has-step-focus .process-timeline-card.is-sharp{ filter:none; }
   html.has-step-focus .process-timeline-card,
   html.has-step-focus .process-timeline-card.is-active,
   html.has-step-focus .process-timeline-card.is-sharp{ filter:none; }
+  /* real-iPhone report (screenshot): magenta bars appeared exactly on the edges
+     of each text block inside a step — every `filter:blur` child is its own
+     filter layer, and iOS leaves the edge of such layers unpainted. So no
+     filter at all here: the text is blurred with text-shadow instead (painted
+     in the normal text pass, no extra layers). The glyph fill goes transparent
+     and a same-coloured shadow of growing radius takes its place; at --f:1
+     (.is-sharp) it is plain text again. */
   html.has-step-focus .cs-card > *,
   html.has-step-focus .process-timeline-card > *{
-    filter:blur(calc((1 - var(--f)) * 8px));
+    filter:none;
+    -webkit-text-fill-color:transparent;
+    text-shadow:
+      0 0 calc((1 - var(--f)) * 10px) currentColor,
+      0 0 calc((1 - var(--f)) * 5px) currentColor;
   }
   html.has-step-focus .cs-card.is-sharp > *,
-  html.has-step-focus .process-timeline-card.is-sharp > *{ filter:none; }
+  html.has-step-focus .process-timeline-card.is-sharp > *{
+    -webkit-text-fill-color:currentColor;
+    text-shadow:none;
+  }
+}
+
+/* ===================================================================
+   PHONES / TOUCH — the gold progress rails beside the steps.
+   Still seeing a purple/magenta horizontal line while scrolling the steps on
+   iPhone. The rails (.cs-fill, .process-timeline-fill) are as tall as the whole
+   step list, are re-scaled on every scroll tick, and carried an infinitely
+   animated drop-shadow FILTER: a huge, constantly re-filtered layer, which is
+   exactly what makes iOS leave a strip of it unpainted. On touch / narrow
+   screens the glow is now a plain static box-shadow (no filter, no animation),
+   so the layer is cheap and stable. Desktop keeps the pulsing glow.
+=================================================================== */
+@media (hover:none), (max-width:820px){
+  .cs-fill,
+  .process-timeline-fill{
+    filter:none;
+    animation:none;
+    box-shadow:0 0 7px 1px rgba(226,177,63,.5);
+  }
 }
