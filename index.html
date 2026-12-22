@@ -722,105 +722,6 @@ setTimeout(function(){
   <span class="cursor-dot"></span>
 </div>
 
-<!-- ============ NEWSLETTER POPUP — triggered once, the first time the
-     visitor scrolls past the live-demo section.
-
-     REDESIGNED per direct request: "I do not want the pop up to just
-     pop up and cover the screen... something that is immersive,
-     doesnt take the entire page, something sleek, small, but
-     powerful." Was a full-viewport dark backdrop + centered modal
-     that scroll-locked the whole page (see js/accent.js's
-     lockScroll()) — replaced with a small card anchored to the
-     bottom-right corner (a bottom sheet on narrow/mobile widths),
-     no backdrop dimming the rest of the page at all, and no scroll
-     lock — the visitor can keep reading/scrolling right through it.
-     No role="dialog"/aria-modal here anymore either, for the same
-     reason: it's a non-blocking corner panel now, not a modal that
-     traps focus/interaction. ============ -->
-<div class="newsletter-popup" id="newsletterPopup" aria-hidden="true">
-  <!-- per direct request: "make the Limited Time offer pop up a tab
-       that is minimal, that is bouncing, then when someone clicks it,
-       it pops up to the card itself... instead of just popping up with
-       the whole form out of the blue" — this small pill is what
-       actually appears first (see js/newsletter-popup.js's open()); the
-       full form card below only becomes visible once this is clicked
-       (expand()), so a visitor's first encounter with the offer is a
-       low-commitment nudge, not the whole form landing unannounced. -->
-  <button type="button" class="newsletter-popup-tab" id="newsletterTab" aria-label="Limited-time offer: 10% off your website">
-    <span class="newsletter-popup-tab-badge">10%</span>
-    <span class="newsletter-popup-tab-text">Limited-Time Offer</span>
-  </button>
-  <div class="newsletter-popup-card" aria-labelledby="newsletterTitle">
-    <button type="button" class="newsletter-popup-close" id="newsletterClose" aria-label="Close">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
-    </button>
-    <p class="newsletter-popup-eyebrow">Limited-Time Offer</p>
-    <h2 class="newsletter-popup-title" id="newsletterTitle">Get <span class="newsletter-popup-highlight">10% off</span> your website</h2>
-    <p class="newsletter-popup-sub">Sign up for early access to new features, updates, and 10% off your build.</p>
-    <form class="newsletter-popup-form quote-form" id="newsletterForm" action="https://formspree.io/f/mrenblpj" method="POST" novalidate>
-      <input type="hidden" name="form_type" value="Newsletter signup">
-      <div class="quote-field">
-        <input type="text" id="nName" name="name" autocomplete="name" required placeholder=" ">
-        <label for="nName">Full name</label>
-      </div>
-      <div class="quote-field">
-        <input type="email" id="nEmail" name="email" autocomplete="email" required placeholder=" ">
-        <label for="nEmail">Email address</label>
-      </div>
-      <div class="quote-field quote-field--select">
-        <select id="nIndustry" name="industry" required>
-          <option value="" disabled selected hidden></option>
-          <option value="Roofing">Roofing</option>
-          <option value="Dentists">Dentists</option>
-          <option value="Plumbers">Plumbers</option>
-          <option value="Electricians">Electricians</option>
-          <option value="Real Estate">Real Estate</option>
-          <option value="Law Firms">Law Firms</option>
-          <option value="Restaurants">Restaurants</option>
-          <option value="Fitness Studios">Fitness Studios</option>
-          <option value="Other">Other</option>
-        </select>
-        <label for="nIndustry">Business / industry</label>
-      </div>
-      <button type="submit" class="quote-submit newsletter-popup-submit">
-        <span class="quote-submit-label">Get My 10% Off</span>
-        <svg class="quote-submit-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
-      </button>
-      <p class="quote-success" id="newsletterSuccess" role="status">Thanks for subscribing — we'll be in touch with your discount code soon.</p>
-    </form>
-  </div>
-</div>
-
-<!-- ============ FAQ CHATBOT — per direct request: "Add a FAQ chatbot,
-     where someone might ask the most asked questions, and my bot
-     answers them." js/faq-chatbot.js's own knowledge base is sourced
-     verbatim from the same 5 real Q&A pairs already in the FAQ
-     accordion above (#faqList), not invented, plus one safe pricing
-     answer that redirects to the real quote flow instead of stating a
-     fabricated number. Bottom-LEFT corner specifically so it never
-     collides with the newsletter tab's bottom-right one. ============ -->
-<div class="faq-bot" id="faqBot" aria-hidden="true">
-  <button type="button" class="faq-bot-launcher" id="faqBotLauncher" aria-label="Ask a question about Papi">
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-  </button>
-  <div class="faq-bot-panel" role="dialog" aria-labelledby="faqBotTitle">
-    <div class="faq-bot-header">
-      <p class="faq-bot-title" id="faqBotTitle">Ask Papi</p>
-      <button type="button" class="faq-bot-close" id="faqBotClose" aria-label="Close">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
-      </button>
-    </div>
-    <div class="faq-bot-log" id="faqBotLog" role="log" aria-live="polite"></div>
-    <div class="faq-bot-suggestions" id="faqBotSuggestions"></div>
-    <form class="faq-bot-form" id="faqBotForm">
-      <input type="text" id="faqBotInput" placeholder="Type a question…" autocomplete="off">
-      <button type="submit" aria-label="Send">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-      </button>
-    </form>
-  </div>
-</div>
-
 <!-- BUG FIX: per report, "black screen, takes 1-3 refreshes to show
      properly" (recurring after the earlier ScrollTrigger-refresh-race
      fix — a separate root cause). Root cause, confirmed directly: these
@@ -862,8 +763,6 @@ setTimeout(function(){
 <script src="js/live-demo-network.js?v=20261210-45" defer></script>
 <script src="js/faq.js?v=20261210-45" defer></script>
 <script src="js/quote-form.js?v=20261210-45" defer></script>
-<script src="js/newsletter-popup.js?v=20261210-45" defer></script>
-<script src="js/faq-chatbot.js?v=20261210-45" defer></script>
 <script src="js/sticky-cta.js?v=20261210-45" defer></script>
 <script src="js/cursor.js?v=20261210-45" defer></script>
 <script src="js/cursor-trail.js?v=20261210-45" defer></script>
