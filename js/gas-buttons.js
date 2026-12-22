@@ -1,7 +1,8 @@
 /* ===================================================================
    Papi — gas-filled buttons
    Per direct request: the gold "Call now" / "Get a free quote" buttons
-   felt old; they should look immersive, like gas.
+   felt old; they should look immersive, like gas. The quote gas is gold smoke
+   (a first multi-colour version was distracting).
 
    One tiny WebGL context renders a domain-warped noise "gas" and each
    button copies its frame into its own 2D canvas. Cheap on purpose:
@@ -58,19 +59,19 @@
 
       vec3 c;
       if(tone < 0.5){
-        c = vec3(0.055, 0.040, 0.130);
-        c = mix(c, vec3(0.34, 0.18, 0.82), smoothstep(0.28, 0.66, f));
-        c = mix(c, vec3(0.10, 0.70, 0.82), smoothstep(0.42, 0.72, r.y));
-        c = mix(c, vec3(0.98, 0.42, 0.66), smoothstep(0.50, 0.78, q.x) * 0.85);
-        c = mix(c, vec3(1.00, 0.78, 0.55), smoothstep(0.56, 0.80, r.x) * 0.75);
-        c += wisp * vec3(0.22, 0.24, 0.30);
+        // one family only: deep bronze smoke lifting into gold and champagne
+        c = vec3(0.30, 0.20, 0.035);
+        c = mix(c, vec3(0.55, 0.38, 0.06), smoothstep(0.28, 0.68, f));
+        c = mix(c, vec3(0.78, 0.57, 0.13), smoothstep(0.44, 0.76, r.y));
+        c = mix(c, vec3(0.97, 0.79, 0.37), smoothstep(0.52, 0.82, q.x) * 0.7);
+        c += wisp * vec3(0.16, 0.13, 0.07);
       } else {
         c = vec3(0.045, 0.052, 0.072);
         c = mix(c, vec3(0.19, 0.24, 0.36), smoothstep(0.28, 0.68, f));
         c = mix(c, vec3(0.45, 0.55, 0.72), smoothstep(0.46, 0.78, r.y) * 0.8);
         c += wisp * vec3(0.16, 0.18, 0.22);
       }
-      c += near * vec3(0.20, 0.22, 0.30);
+      c += near * (tone < 0.5 ? vec3(0.30, 0.23, 0.10) : vec3(0.20, 0.22, 0.30));
       // quieter behind the label, brighter toward the rim
       float mid = 1.0 - smoothstep(0.0, 0.55, length((uv - 0.5) * vec2(1.15, 1.0)));
       c *= 1.0 - 0.22 * mid;
@@ -160,7 +161,7 @@
     last = now;
     live.forEach((it) => {
       it.hot += (it.target - it.hot) * Math.min(1, dt * 6);
-      if(!reduce) it.clock += dt * (1 + it.hot * 2.2);
+      if(!reduce) it.clock += dt * (0.65 + it.hot * 1.6);
       draw(it);
     });
   }
@@ -174,6 +175,21 @@
     wake();
   });
   items.forEach((it) => io.observe(it.el));
+
+  // the form's buttons play their entrance the first time they're seen
+  // (the floating bar's entrance is pure CSS, on .is-visible)
+  if(!reduce){
+    const arrive = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if(!e.isIntersecting) return;
+        e.target.classList.remove('gas-wait');
+        e.target.classList.add('gas-in');
+        setTimeout(() => e.target.classList.remove('gas-in'), 1800);
+        arrive.unobserve(e.target);
+      });
+    }, { threshold: 0.6 });
+    items.filter((it) => !it.sticky).forEach((it) => { it.el.classList.add('gas-wait'); arrive.observe(it.el); });
+  }
   if(bar) new MutationObserver(wake).observe(bar, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', wake);
   window.addEventListener('resize', wake, { passive: true });
